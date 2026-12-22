@@ -4,7 +4,7 @@ title: Engenharia reversa, ABI e firmware
 description: "ABI/vtables, ROMFS/XIP da firmware 1.1.2, LLE, Ghidra, comportamento de shell e regras do zeebo-wiki."
 tags: [zeebo, firmware, lle, reverse-engineering, abi, wiki]
 status: stable
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
 sources:
   - id: zeebo-wiki
     resource: https://github.com/requeijaum/zeebo-wiki

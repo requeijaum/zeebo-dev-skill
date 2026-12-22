@@ -4,12 +4,11 @@ title: Ports nativos e decomps para Zeebo
 description: "Método de port de jogos/decomps para .mod ARM11: marcos M0/M1, áudio, memória, coroutines e gates."
 tags: [zeebo, brew, porting, decomp, arm11, playbook]
 status: stable
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:26:43Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"
     title: "Zeebo Developer Guide 0.97"
-    author: "team:Zeebo Inc."
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
     title: "Zeebx emulator"
@@ -185,6 +184,28 @@ arm-none-eabi-g++ -std=c++20 -Os -march=armv6 -mcpu=arm1136j-s -mfloat-abi=soft 
 - Escolha do SDK é do projeto (ex.: SDK oficial BREW/Zeebo em vez de ZSDK); não substitua
   silenciosamente a toolchain.
 - M0/M1 de áudio como acima; cada jogo define seus próprios formatos e tabela de sons.
+
+### SH-4 asm à mão (CNK) — lições
+
+- Decodifique o asm em `sdk/ninja/X.c` à mão: `FTRV` é column-major
+  (`m0*a+m4*b+m8*c+m12*w`), `FIPR` escreve em `FR[n+3]`, par de `FMOV` tem o registrador par no
+  endereço menor. Escreva C em `pending/`, adicione **um** caso ao oráculo
+  (`tests/sh4/oracle.py CASE`), rode um caso por vez e **mute o kernel** (inverta um compare)
+  para provar que o caso pode falhar.
+- Meça instruções ARM **dinâmicas**, não contagem estática de `bl` (ex.: qemu-system-arm com
+  `-accel tcg,one-insn-per-tb=on -d exec`, contando linhas `^Trace`; compare 16 vs 80 vértices;
+  custo por operação em `armop.sh`). Teste o wiring só numa cópia scratch; não na árvore viva.
+- O soft-float do `libgcc` já é apertado no ARM1136: `fmul` 39 instruções, `fadd` 55, `fdiv`
+  126. Produto escalar fundido em inteiro pode custar **mais** (dot3 290 vs cadeia 227); só
+  cadeias repetidas ganham (d^17 em fixed-point 94 vs 160; Newton 1/z ~70 vs 126). Os kernels
+  de vértice já chegam perto do mínimo (ganhos de 4–13%); o emissor de strip (Texture) ganhou
+  ~45% removendo subs redundantes, usando compares inteiros de produtos e escala UV inteira
+  para `uvscale` potência de dois.
+- `CNK_FLAGS(head) = (head>>8)&0xff`: um teste com `flags<<8|0x1234` está errado (0x12 vaza);
+  use `flags<<8|0x34`.
+- O SH-4 faz flush de denormais: faça `ftz` nos dois lados do oráculo ou `dot^17` com
+  underflow gera diferença falsa. Somas que se cancelam não têm ULPs com significado: o
+  oráculo aceita cabeçalho `* tag: f_name ulps=N abs=X`.
 
 ## 5. Input e apresentação
 

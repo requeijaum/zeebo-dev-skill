@@ -2,6 +2,10 @@
 
 ## 2026-12-22
 
+* **Audit**: revisão contra o validador oficial OKF v0.3, o padrão de skills do Hermes e as
+  fontes primárias; corrigidos atores inválidos em `sources[].author`, autoria
+  `hermes-agent/deepseek-flash`, descrições dos índices iguais às dos conceitos e adicionadas
+  as seções de ZSDK/Lua e de hand-port SH-4 (CNK) que faltavam.
 * **Update**: Convertido o repositório para OKF v0.3 (frontmatter `type`/`sources`/`generated`,
   links cruzados entre conceitos, `index.md` na raiz e em `references/`, `log.md`, `AGENTS.md`,
   `CLAUDE.md` e validador `scripts/okf_lint.py`).

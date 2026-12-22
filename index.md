@@ -19,23 +19,23 @@ conceitos abaixo sob demanda.
 
 ## Fundamentos
 
-* [Plataforma](references/platform.md) — fatos de hardware, modelo BREW, ABI, memória e formatos.
-* [Emuladores](references/emulators.md) — HLE × LLE, arquitetura do Zeebx, CPU, determinismo e release.
+* [Plataforma](references/platform.md) — Fatos de hardware, modelo de execução BREW, ABI, memória e formatos de arquivo do Zeebo.
+* [Emuladores](references/emulators.md) — Comparação HLE × LLE, arquitetura do Zeebx, backends de CPU, determinismo e release.
 
 ## Construção e portabilidade
 
-* [Toolchain](references/toolchain-mod.md) — SDK BREW, `.mod`, `.mif`, elf2mod/cifc, ZSDK e Ghidra.
-* [Ports nativos](references/native-ports.md) — M0/M1, áudio, memória, coroutines e lições de ports.
-* [Áudio, vídeo e assets](references/audio-video-assets.md) — codecs, `IMedia`, MIDI, GLES/ATITC e NAND.
+* [Toolchain](references/toolchain-mod.md) — SDKs BREW, receita de compilação/empacotamento `.mod`, `.mif`, ZSDK, elf2mod/cifc e Ghidra.
+* [Ports nativos](references/native-ports.md) — Método de port de jogos/decomps para `.mod` ARM11: marcos M0/M1, áudio, memória, coroutines e gates.
+* [Áudio, vídeo e assets](references/audio-video-assets.md) — Codecs e `IMedia`, MIDI, GLES/ATITC, vídeo FMV e otimização de assets para a NAND de 1 GB.
 
 ## Entrada e investigação
 
-* [Controles HID](references/hid-controllers.md) — IHID, `hid_devices.cfg`, Dragon, Z-Pad e Boomerang.
-* [Engenharia reversa](references/reverse-engineering.md) — vtables, ROMFS/XIP, LLE, Ghidra e `zeebo-wiki`.
+* [Controles HID](references/hid-controllers.md) — IHID, `hid_devices.cfg`, VID/PID dos controles oficiais, Dragon/Z-Pad no Linux e Boomerang real.
+* [Engenharia reversa](references/reverse-engineering.md) — ABI/vtables, ROMFS/XIP da firmware 1.1.2, LLE, Ghidra, comportamento de shell e regras do `zeebo-wiki`.
 
 ## Qualidade e método
 
-* [Evidência e proveniência](references/testing-provenance.md) — escada de evidência, licenças e Git/PR.
+* [Evidência e proveniência](references/testing-provenance.md) — Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR.
 
 # Governança e navegação
 

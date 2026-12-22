@@ -29,7 +29,7 @@ title: Título curto
 description: Uma frase sobre o que o conceito responde.
 tags: [zeebo, brew, ...]
 status: stable           # draft | stable | deprecated
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
 sources:
   - id: fonte-externa
     resource: https://...   # URL absoluta, path no bundle ou descritor de escopo
@@ -44,7 +44,7 @@ Campos opcionais e regras:
   deve existir em `sources`.
 - `generated.at` muda em edição significativa de conteúdo; não em correção de formatação.
 - `verified`: só o **ser humano** que revisou deve gravar
-  `verified: { by: "human:requeijaum", at: "..." }` (ou lista). Agente não declara revisão
+  `verified: { by: "human:<id-do-revisor>", at: "..." }` (ou lista). Agente não declara revisão
   humana. Sem `verified`, o conceito fica no tier unverified — e isso é honesto.
 - `status`: use `draft` para rascunho ainda não revisado, `stable` para conhecimento pronto
   para consumo, `deprecated` + `superseded_by` ao aposentar/mover um conceito (mantenha o

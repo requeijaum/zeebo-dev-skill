@@ -4,7 +4,7 @@ title: Toolchain — do C/C++ ao .mod e do .mod ao C
 description: "SDKs BREW, receita de compilação/empacotamento .mod, .mif, ZSDK, elf2mod/cifc e Ghidra."
 tags: [zeebo, brew, toolchain, elf2mod, mif, zsdk, ghidra]
 status: stable
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:26:43Z" }
 sources:
   - id: brew-sdk-toolset
     resource: "scope: BREW 4.0.2 SP19 SDK headers and Toolset 7.10 elf2mod/cifc"
@@ -128,7 +128,36 @@ com headers públicos sem tipos BREW/GL. Pontos que já custaram tempo:
 Para o build C++ grande (recomp), veja também `native-ports.md` — `-ffp-contract=off`, trick do
 `INT32`, libm e `tree.o` de libstdc++ nano são detalhes que mudam o resultado.
 
-## 4. Reverter um `.mod`: Ghidra headless
+## 4. ZSDK: Lua e convenções de API
+
+Fatos do ZSDK que evitam retrabalho (C++14, sem exceções/RTTI, orçamento de 32 MB):
+
+- **Lua embutido** (`zsdk::script::LuaVM`, `third_party/lua` = Lua 5.4.7 MIT) é compilado com
+  `LUA_32BITS`: inteiros são 32 bits e estouram em silêncio — use LCGs pequenos, não constantes
+  estilo `1103515245`. `print` precisa ser roteado ao Logger: stdout da newlib no Zeebo cai no
+  stub de abort do CRT e trava o app. Sandbox só com `base/table/string/math/utf8/coroutine`;
+  `dofile`/`loadfile` removidos; `require` só lê `script:/` pelo Vfs, valida nomes e cacheia no
+  registry.
+- **Paridade de bindings**: `python3 tools/check_bindings.py` exige que cada subsistema em
+  `include/zsdk/<x>` tenha header C ABI, bridge e binding Lua, e que cada função C declarada
+  esteja ligada no Lua. Ao expor API nova, adicione nas três camadas ou isente explicitamente
+  no tool e diga no PR.
+- **Convenções já decididas**: `fs::Vfs` com prefixos `home: udata: script: sd:`, rejeita `..`
+  em caminhos montados e repassa prefixo não montado ao nativo; save assíncrono sem threads
+  (`BeginSaveSlot` copia ≤4096 B, `PumpAsync` escreve por orçamento de frame, header/magic por
+  último para save interrompido falhar na validação); Logger com no máximo 4 sinks +
+  `FileLogSink` limitado por tamanho (desgaste da NAND); `graphics::Frame` RAII para clear/2D/
+  SwapBuffers.
+- **Armadilhas de API**: não nomeie método público `GetFreeSpace` (é macro no `windows.h` e
+  quebra o build PC; use `GetFreeBytes`). `IFILEMGR_Rename` falha se o destino existe: remova
+  antes e mantenha o `.tmp` como cópia de recuperação. Todo app Zeebo deve tratar detecção de
+  gamepad e suspend/resume: `IAppDelegate` tem `OnGamepadConnected/Disconnected`; Home (toque
+  curto) é `AVK_CLR` e deve mapear para o mesmo botão lógico do HID; o helper oficial marca
+  Start e cliques de stick como indisponíveis (Start chega só como `AVK_SELECT`).
+- **Estudo de engines**: headers de libdragon/libogc/KallistiOS/ps2sdk/pspsdk são inspiração de
+  design; não copie código (licenças). Liste o que foi lido e o que não foi.
+
+## 5. Reverter um `.mod`: Ghidra headless
 
 - Ferramenta: `analyzeHeadless` (Ghidra 12.1 + JDK 21 nos projetos atuais). Em máquina de
   pouca RAM: `MAXMEM=2G` (recomendado rodar em scope com limite de memória/CPU, ex.:
@@ -152,7 +181,7 @@ Para o build C++ grande (recomp), veja também `native-ports.md` — `-ffp-contr
 - Para o **motor de análise** de uma função, leia `references/reverse-engineering.md`; para
   compilar de volta, use a receita acima e teste em boot limpo.
 
-## 5. Onde testar
+## 6. Onde testar
 
 - `zeebx run X.mod --seconds=3 --trace` lista classes desconhecidas e é o primeiro smoke.
   Ele **não passa pela `Session`**; hooks/patches de sessão precisam de `zeebx session`.
@@ -167,7 +196,7 @@ Para o build C++ grande (recomp), veja também `native-ports.md` — `-ffp-contr
 - O log de jogo/DBGPRINTF e o serial são a fonte para contagens (arquivos abertos, áudio, SQL).
   Não conclua estado de um quadro só; tire dois frames e confira HUD/texto.
 
-## 6. Erros comuns e diagnóstico
+## 7. Erros comuns e diagnóstico
 
 | Sintoma | Causa provável |
 |---|---|
@@ -180,7 +209,7 @@ Para o build C++ grande (recomp), veja também `native-ports.md` — `-ffp-contr
 | Jogo abre mas sem input | teclado não alimenta IHID; use `--keys`/pad; confira `GetConnectedDevices` |
 | Save antigo mascara mudança | `.zbxstate` restaurou `mem.module` antigo; teste em boot limpo |
 
-## 7. Proveniência
+## 8. Proveniência
 
 Os comandos e flags acima vêm de experiência medida em projetos abertos (Zeebx, ZSDK, ports
 SA1/SA2/RSDK/Daytona, Z-Wheel). Não copie o código-fonte desses projetos para outro com licença

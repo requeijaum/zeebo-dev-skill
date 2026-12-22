@@ -4,12 +4,11 @@ title: Plataforma — hardware, BREW 4.0.2 e formatos
 description: "Fatos de hardware, modelo de execução BREW, ABI, memória e formatos de arquivo do Zeebo."
 tags: [zeebo, brew, hardware, abi, formats]
 status: stable
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97 (Zeebo Inc., 2009), §2.1 and ch. 3"
     title: "Zeebo Developer Guide 0.97"
-    author: "team:Zeebo Inc."
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
     title: "Zeebx emulator: ARCHITECTURE.md and docs/"

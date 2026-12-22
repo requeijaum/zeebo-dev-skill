@@ -4,7 +4,7 @@ title: Evidência, testes, licenças e fluxo de trabalho
 description: "Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR."
 tags: [zeebo, testing, evidence, licenses, provenance, workflow]
 status: stable
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"

@@ -4,7 +4,7 @@ title: Emuladores — HLE, LLE e o ecossistema
 description: "Comparação HLE × LLE, arquitetura do Zeebx, backends de CPU, determinismo e release."
 tags: [zeebo, emulation, hle, lle, zeebx, architecture]
 status: stable
-generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
 sources:
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
