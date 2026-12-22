@@ -1,134 +1,148 @@
 # Zeebo Dev Skill
 
-Skill para agentes de código (Claude Code, Codex, Hermes e derivados) e guia de bolso para quem
-está começando a mexer com o **Zeebo** e o **Qualcomm BREW 4.0.2**.
+A skill for coding agents (Claude Code, Codex, Hermes, and derivatives) and a pocket guide for
+anyone starting out with the **Zeebo** and **Qualcomm BREW 4.0.2**.
 
-A ideia é juntar num lugar só o que aprendemos construindo emuladores, ports nativos, mods BREW,
-ferramentas de assets e captura de controles: fatos da plataforma, receitas que funcionam,
-armadilhas que custam horas e a disciplina de evidência deste tipo de projeto.
+The idea is to gather in one place what we learned building emulators, native ports, BREW mods,
+asset tools, and controller capture: platform facts, recipes that work, pitfalls that cost
+hours, and the evidence discipline of this kind of project.
 
-> Isto é uma skill de **conhecimento e método**, não um dump de código. O código, os scripts de
-> build e o estado atual vivem em cada repositório de projeto. Quando a skill e o checkout atual
-> divergirem, confie no checkout e atualize a skill.
+> This is a skill of **knowledge and method**, not a code dump. The code, build scripts, and
+> current state live in each project repository. When the skill and the current checkout
+> disagree, trust the checkout and update the skill.
 
-## O que tem aqui
+## What is here
 
-- `SKILL.md` — a skill propriamente dita (formato Hermes/Claude: descrição curta, seções
-  padronizadas e roteamento para as referências). Comece por ela.
-- `index.md` — catálogo OKF v0.3 do bundle, com descrição de cada conceito (divulgação
-  progressiva: leia o índice antes de abrir páginas).
-- `references/*.md` — conceitos OKF: cada arquivo tem frontmatter (`type`, `title`,
-  `description`, `tags`, `status`, `generated`, `sources`), footnotes e links cruzados; estão
-  em `status: draft` até revisão humana (`verified`).
-  - `references/platform.md` — hardware, BREW 4.0.2, ABI/vtables, memória e formatos.
-  - `references/emulators.md` — HLE × LLE, arquitetura do Zeebx, backends de CPU e determinismo.
-  - `references/toolchain-mod.md` — ARM/BREW, `elf2mod`, `cifc`, SDKs, Ghidra e empacotamento.
-  - `references/native-ports.md` — port nativo de jogos/decomps, M0/M1, memória, coroutines, CNK.
-  - `references/audio-video-assets.md` — áudio, MIDI, vídeo, GLES/ATITC e otimização de assets.
-  - `references/hid-controllers.md` — IHID, `hid_devices.cfg`, Dragon, Z-Pad e Boomerang.
-  - `references/reverse-engineering.md` — Ghidra, strings, ROMFS/XIP, LLE e `zeebo-wiki`.
-  - `references/testing-provenance.md` — evidência, testes, determinismo, licenças e PRs.
-  - `references/coverage-and-start.md` — cobertura, lacunas e primeiro dia no Zeebx.
-- `AGENTS.md` — schema LLM-wiki do bundle: camadas fonte/wiki, frontmatter, links, operações de
-  ingest/query/lint e write gates para agentes que mantêm o conhecimento.
-- `CONTRIBUTING.md` — fluxo de contribuição, gates e regras de proveniência.
-- `CLAUDE.md` — ponteiro curto para `SKILL.md`/`AGENTS.md`/`index.md` no Claude Code.
-- `NOTICE.md` — proveniência: SDK proprietário, projetos open source e limites da licença MIT.
-- `log.md` — histórico cronológico das mudanças do wiki (formato do padrão LLM-wiki).
-- `scripts/okf_lint.py` — lint do perfil do bundle (mais estrito que OKF em alguns campos;
-  não substitui o validador oficial): frontmatter, atores, fontes, links relativos, índices,
-  log e frontmatter/skill do Hermes.
-- `tests/test_okf_lint.py` — testes unitários do lint.
-- `.github/workflows/okf.yml` — CI: lint do perfil, testes do lint e validador oficial OKF v0.3
-  fixado por commit.
+- `SKILL.md` — the skill itself (Hermes/Claude format: short description, standardized
+  sections, and routing to the references). Start with it.
+- `index.md` — OKF v0.3 catalog of the bundle, with a description of each concept (progressive
+  disclosure: read the index before opening pages).
+- `references/*.md` — OKF concepts: each file has frontmatter (`type`, `title`,
+  `description`, `tags`, `status`, `generated`, `sources`), footnotes, and cross-links; they
+  are `status: draft` until human review (`verified`).
+  - `references/platform.md` — hardware, BREW 4.0.2, ABI/vtables, memory, and formats.
+  - `references/emulators.md` — HLE × LLE, Zeebx architecture, CPU backends, and determinism.
+  - `references/toolchain-mod.md` — ARM/BREW, `elf2mod`, `cifc`, SDKs, Ghidra, and packaging.
+  - `references/native-ports.md` — native port of games/decomps, M0/M1, memory, coroutines, CNK.
+  - `references/audio-video-assets.md` — audio, MIDI, video, GLES/ATITC, and asset optimization.
+  - `references/hid-controllers.md` — IHID, `hid_devices.cfg`, Dragon, Z-Pad, and Boomerang.
+  - `references/reverse-engineering.md` — Ghidra, strings, ROMFS/XIP, LLE, and `zeebo-wiki`.
+  - `references/testing-provenance.md` — evidence, tests, determinism, licenses, and PRs.
+  - `references/coverage-and-start.md` — coverage, gaps, and first day on Zeebx.
+- `AGENTS.md` — the bundle's LLM-wiki schema: source/wiki layers, frontmatter, links,
+  ingest/query/lint operations, and write gates for agents that maintain the knowledge.
+- `CONTRIBUTING.md` — contribution flow, gates, and provenance rules.
+- `CLAUDE.md` — short pointer to `SKILL.md`/`AGENTS.md`/`index.md` in Claude Code.
+- `NOTICE.md` — provenance: proprietary SDK, open-source projects, and the limits of the
+  documentation (CC-BY-4.0) and script (MIT) licenses.
+- `LICENSE-CC-BY-4.0.txt` — CC-BY-4.0 license for the documentation content.
+- `LICENSE` — MIT license for the original scripts, tests, and automation.
+- `log.md` — chronological history of wiki changes (LLM-wiki standard format).
+- `scripts/okf_lint.py` — bundle profile lint (stricter than OKF in some fields;
+  does not replace the official validator): frontmatter, actors, sources, relative links,
+  indexes, log, and Hermes frontmatter/skill.
+- `tests/test_okf_lint.py` — unit tests for the lint.
+- `.github/workflows/okf.yml` — CI: profile lint, lint tests, and the official OKF v0.3
+  validator pinned by commit.
 
-## Instalação
+## Installation
 
 ### Claude Code
 
-Clone o repositório como uma skill do usuário (ou do projeto):
+Clone the repository as a user (or project) skill:
 
 ```bash
-# skill global
+# global skill
 git clone git@github.com:requeijaum/zeebo-dev-skill.git ~/.claude/skills/zeebo-dev
 
-# ou dentro de um projeto
+# or inside a project
 git clone git@github.com:requeijaum/zeebo-dev-skill.git .claude/skills/zeebo-dev
 ```
 
-O Claude Code descobre `~/.claude/skills/<nome>/SKILL.md` automaticamente; os arquivos em
-`references/` são carregados sob demanda. Se preferir não clonar, copie a pasta para
+Claude Code discovers `~/.claude/skills/<name>/SKILL.md` automatically; the files in
+`references/` are loaded on demand. If you prefer not to clone, copy the folder to
 `~/.claude/skills/zeebo-dev/`.
 
-### Hermes / outros agentes
+### Hermes / other agents
 
-Coloque a pasta (ou um symlink) num diretório de skills, por exemplo:
+Put the folder (or a symlink) in a skills directory, for example:
 
 ```bash
 ln -s "$HOME/projects/zeebo-dev-skill" \
   "$HOME/.hermes/skills/project-specific/zeebo-dev"
 ```
 
-Para qualquer outro agente que leia `SKILL.md` por convenção, clone o repo e aponte a
-ferramenta para a pasta. Se o agente não tiver suporte a skills, `SKILL.md` continua sendo um
-bom guia de entrada: leia-o inteiro e depois consulte `references/` conforme o assunto.
+For any other agent that reads `SKILL.md` by convention, clone the repo and point the
+tool at the folder. If the agent has no skill support, `SKILL.md` is still a good entry
+guide: read it in full, then consult `references/` according to the topic.
 
-## Como usar
+## How to use
 
-1. Leia `SKILL.md` antes de mexer em código.
-2. Para navegar como wiki/OKF: abra `index.md` (ou `references/index.md`), escolha o conceito
-   pela `description` e abra só o arquivo relevante (ex.: `references/hid-controllers.md` para
-   controle USB; `references/toolchain-mod.md` para compilar `.mod`).
-3. Confirme no repositório alvo o estado atual: `git status`, branch, docs e testes.
-4. Antes de contribuir, rode `python3 scripts/okf_lint.py` e
-   `python3 -m unittest discover -s tests -v` (instale `pyyaml` se o ambiente não tiver). O
-   CI também roda o validador oficial OKF v0.3; o lint local é um perfil mais estrito em alguns
-   campos, mas não substitui o oficial.
-5. Se descobrir algo que a skill não sabia ou que mudou, siga `AGENTS.md`: atualize o conceito
-   afetado, `sources`, links, os índices e registre no `log.md` no mesmo PR.
+1. Read `SKILL.md` before touching code.
+2. To navigate as a wiki/OKF: open `index.md` (or `references/index.md`), pick the concept
+   by its `description`, and open only the relevant file (e.g. `references/hid-controllers.md`
+   for a USB controller; `references/toolchain-mod.md` to build a `.mod`).
+3. Confirm the current state in the target repository: `git status`, branch, docs, and tests.
+4. Before contributing, run `python3 scripts/okf_lint.py` and
+   `python3 -m unittest discover -s tests -v` (install `pyyaml` if the environment lacks it). CI
+   also runs the official OKF v0.3 validator; the local lint is a profile stricter in some
+   fields, but does not replace the official one.
+5. If you discover something the skill did not know or that changed, follow `AGENTS.md`: update
+   the affected concept, `sources`, links, the indexes, and record it in `log.md` in the same PR.
 
-### Por que OKF + LLM-wiki?
+### Why OKF + LLM-wiki?
 
-O repositório nasceu como uma skill estática, mas o padrão **LLM-wiki** (fontes imutáveis →
-wiki compilado → schema/operações) e o **Open Knowledge Format v0.3** (Markdown + YAML
-frontmatter com `type`, `sources`, `generated`, `verified`, `status`, `index.md`/`log.md`)
-tornam o conhecimento consultável e mantível por qualquer agente, não só pelo autor. Por isso:
+The repository started as a static skill, but the **LLM-wiki** pattern (immutable sources →
+compiled wiki → schema/operations) and the **Open Knowledge Format v0.3** (Markdown + YAML
+frontmatter with `type`, `sources`, `generated`, `verified`, `status`, `index.md`/`log.md`)
+make the knowledge queryable and maintainable by any agent, not just the author. Therefore:
 
-- `references/*.md` são conceitos tipados, com fontes e links cruzados (o grafo é navegável).
-- `index.md` é o catálogo para divulgação progressiva; `log.md` é o histórico.
-- `AGENTS.md` define ingest/query/lint e write gates; `SKILL.md` continua sendo a porta de
-  entrada para execução de tarefa e segue o padrão Hermes/Claude (descrição ≤60 caracteres,
-  seções `When to Use`/`Prerequisites`/`How to Run`/`Quick Reference`/`Procedure`/`Pitfalls`/
+- `references/*.md` are typed concepts, with sources and cross-links (the graph is navigable).
+- `index.md` is the catalog for progressive disclosure; `log.md` is the history.
+- `AGENTS.md` defines ingest/query/lint and write gates; `SKILL.md` remains the entry point
+  for task execution and follows the Hermes/Claude standard (description ≤60 characters,
+  sections `When to Use`/`Prerequisites`/`How to Run`/`Quick Reference`/`Procedure`/`Pitfalls`/
   `Verification`).
-- `sources` cita os repositórios/documentos reais e o corpo usa footnotes nas afirmações
-  principais; `status: draft` fica até revisão humana e `verified` só é preenchido por revisão
-  humana (`human:<id>`) — agentes não declaram revisão humana.
+- `sources` cites the real repositories/documents and the body uses footnotes on the main
+  claims; `status: draft` stays until human review and `verified` is only filled in by human
+  review (`human:<id>`) — agents do not declare human review.
 
-## Princípios
+## Principles
 
-- **Proveniência e licença** antes de copiar qualquer coisa. Clean-room, sem ROMs/firmware/dumps
-  no git.
-- **Afirmação vem com medida**: pixel, WAV, hash, log, memória. HLE não é hardware.
-- **Não medido é não medido**: lacunas explícitas são melhores do que uma impressão bonita.
-- Documentação em português (pt-BR), com termos técnicos em inglês quando são o nome real.
+- **Provenance and license** before copying anything. Clean-room, no ROMs/firmware/dumps
+  in git.
+- **Claims come with measurements**: pixel, WAV, hash, log, memory. HLE is not hardware.
+- **Not measured is not measured**: explicit gaps are better than a pretty impression.
+- **Documentation in English**: the bundle is written in English, keeping Portuguese names
+  and identifiers when they are the real identifier (for example Zeebx-specific paths or
+  commit-style facts about the Portuguese repositories).
 
-## Contribuindo
+## Companion wiki
 
-Pull requests são bem-vindos: correções factuais, receitas melhores, referências novas e
-armadilhas que você pagou para aprender. Mantenha o estilo: frases diretas, comando pronto,
-evidência quando houver, e marque claramente o que é HLE, o que é hardware e o que ainda não
-foi medido.
+The platform notes live in [requeijaum/zeebo-wiki](https://github.com/requeijaum/zeebo-wiki)
+(`zeebo-wiki`), which covers hardware, firmware 1.1.2, BREW/z33b0tek, USB, and the Z-Wheel from
+the firmware side. This skill links to it and distills the parts that matter for emulation,
+ports, mods, and reverse engineering; when a platform claim needs more evidence, start there
+and follow the `sources` in the relevant concept.
 
-Não inclua neste repo:
+## Contributing
 
-- ROMs, firmwares, dumps de NAND/RAM, executáveis OEM ou assets de jogos;
-- tokens, chaves, senhas, IPs internos ou caminhos pessoais de máquina;
-- código copiado de projetos com licença incompatível.
+Pull requests are welcome: factual corrections, better recipes, new references, and
+pitfalls you paid to learn. Keep the style: direct sentences, ready-to-run commands,
+evidence when available, and clearly mark what is HLE, what is hardware, and what has not yet
+been measured.
 
-## Licença
+Do not include in this repo:
 
-MIT — veja [LICENSE](LICENSE). Os fatos técnicos foram destilados de documentação pública,
-medições próprias, SDK/documentação proprietários do Zeebo/BREW usados apenas como referência
-e projetos de código aberto compatíveis; não há SDK, firmware, ROM, código proprietário nem
-assets de jogos neste repo. Leia [NOTICE.md](NOTICE.md) para a separação entre a licença MIT
-do conteúdo original e os materiais de terceiros.
+- ROMs, firmware, NAND/RAM dumps, OEM executables, or game assets;
+- tokens, keys, passwords, internal IPs, or personal machine paths;
+- code copied from projects with an incompatible license.
+
+## License
+
+Documentation is **CC-BY-4.0** — see [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt). The
+original scripts, tests, and automation are **MIT** — see [LICENSE](LICENSE). The technical
+facts were distilled from public documentation, our own measurements, proprietary
+Zeebo/BREW SDK/documentation used only as reference, and compatible open-source projects;
+there is no SDK, firmware, ROM, proprietary code, or game assets in this repo. Read
+[NOTICE.md](NOTICE.md) for the separation between these licenses and third-party materials.

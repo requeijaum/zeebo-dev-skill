@@ -1,30 +1,30 @@
 ---
-name: Correção ou novo conhecimento
-about: Corrigir um fato, adicionar fonte, lacuna ou conceito ao bundle
+name: Correction or new knowledge
+about: Correct a fact, add a source, gap or concept to the bundle
 labels: documentation
 ---
 
-## O que você quer mudar
+## What do you want to change
 
-<!-- Conceito/arquivo de references/ ou tema novo. -->
+<!-- Concept/file in references/ or a new topic. -->
 
-## Fonte
+## Source
 
-<!-- URL, commit, documento ou medição (descreva como reproduzir). -->
+<!-- URL, commit, document or measurement (describe how to reproduce). -->
 
-## Tipo de evidência
+## Type of evidence
 
-- [ ] Documento/SDK/header (cite arquivo/versão/capítulo)
-- [ ] Código/docs de projeto open source (cite repo/commit/caminho)
-- [ ] Medição própria (descreva instrumento, versão e resultado)
-- [ ] Correção de texto/estrutura (sem mudança factual)
+- [ ] Document/SDK/header (cite file/version/chapter)
+- [ ] Open source project code/docs (cite repo/commit/path)
+- [ ] Own measurement (describe instrument, version and result)
+- [ ] Text/structure fix (no factual change)
 
-## O que ainda não foi medido
+## What has not been measured yet
 
-<!-- Lacunas que devem ficar explícitas no conceito. -->
+<!-- Gaps that should be explicit in the concept. -->
 
 ## Checklist
 
-- [ ] Li `AGENTS.md` e `NOTICE.md`; não incluí SDK/firmware/ROM/segredo.
-- [ ] Atualizei `sources`, links, `index.md`, `references/index.md` e `log.md` se aplicável.
-- [ ] Rodei `python3 scripts/okf_lint.py`.
+- [ ] I read `AGENTS.md` and `NOTICE.md`; I did not include SDK/firmware/ROM/secrets.
+- [ ] I updated `sources`, links, `index.md`, `references/index.md` and `log.md` if applicable.
+- [ ] I ran `python3 scripts/okf_lint.py`.

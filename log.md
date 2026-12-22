@@ -1,28 +1,35 @@
-# Log de mudanças
+# Change log
 
 ## 2026-12-22
 
-* **Update**: `SKILL.md` enxugado para ~193 linhas / 12 KB (roteador + regras + quick reference),
-  com detalhe nos conceitos; adicionado `references/coverage-and-start.md`; footnotes `[^id]`
-  nos 9 conceitos; `status: draft` em todos até revisão humana; `CONTRIBUTING.md` e template
-  de issue; lint do perfil mais forte (atores, URLs, `verified` humano, testes unitários);
-  CI passa a rodar também o validador oficial OKF v0.3 fixado por commit.
-* **Audit**: adicionado `NOTICE.md` explicitando que o SDK/documentação proprietários do
-  Zeebo/BREW são referência de estudo (sem redistribuição) e que a MIT cobre apenas o conteúdo
-  e os scripts originais, separando-os dos projetos open source citados.
-* **Audit**: revisão contra o validador oficial OKF v0.3, o padrão de skills do Hermes e as
-  fontes primárias; corrigidos atores inválidos em `sources[].author`, autoria
-  `hermes-agent/deepseek-flash`, descrições dos índices iguais às dos conceitos e adicionadas
-  as seções de ZSDK/Lua e de hand-port SH-4 (CNK) que faltavam.
-* **Update**: Convertido o repositório para OKF v0.3 (frontmatter `type`/`sources`/`generated`,
-  links cruzados entre conceitos, `index.md` na raiz e em `references/`, `log.md`, `AGENTS.md`,
-  `CLAUDE.md` e validador `scripts/okf_lint.py`).
-* **Update**: `SKILL.md` alinhado ao padrão de skill do Hermes Agent (descrição ≤60 caracteres,
-  `version`/`author`/`platforms`/`metadata.hermes`, seções `When to Use`, `Prerequisites`,
-  `How to Run`, `Quick Reference`, `Procedure`, `Pitfalls`, `Verification`).
+* **Update**: translated the bundle body to English; dual-licensed documentation as
+  **CC-BY-4.0** (`LICENSE-CC-BY-4.0.txt`) and scripts/tests/automation as **MIT** (`LICENSE`);
+  added the `zeebo-wiki` companion reference; expanded Libretro/release and
+  MIDI/SoundFont/synthesis-offload coverage; re-checked sensitive firmware facts against
+  `zeebo-wiki`/`zeebo-lle` and corrected `AEEHelperFuncs` to **200 slots** and the XIP note to
+  **24 embedded modules / 7 system-extension modules**; prepared `v0.1.0`.
+* **Update**: `SKILL.md` trimmed to ~193 lines / 12 KB (router + rules + quick reference),
+  with detail moved to the concepts; added `references/coverage-and-start.md`; `[^id]`
+  footnotes in the 9 concepts; `status: draft` on all until human review; `CONTRIBUTING.md`
+  and issue template; stronger profile lint (actors, URLs, human `verified`, unit tests);
+  CI now also runs the official OKF v0.3 validator pinned by commit.
+* **Audit**: added `NOTICE.md` stating that the proprietary Zeebo/BREW SDK/documentation are a
+  study reference (no redistribution) and separating the repository's licenses from the cited
+  open-source projects. (Later in the same day the documentation moved to CC-BY-4.0; scripts
+  remain MIT.)
+* **Audit**: review against the official OKF v0.3 validator, the Hermes skill standard and
+  the primary sources; fixed invalid actors in `sources[].author`, the
+  `hermes-agent/deepseek-flash` authorship, index descriptions matching those of the
+  concepts, and added the missing ZSDK/Lua and SH-4 hand-port (CNK) sections.
+* **Update**: Converted the repository to OKF v0.3 (`type`/`sources`/`generated`
+  frontmatter, cross-links between concepts, `index.md` at the root and in `references/`,
+  `log.md`, `AGENTS.md`, `CLAUDE.md` and the `scripts/okf_lint.py` validator).
+* **Update**: `SKILL.md` aligned with the Hermes Agent skill standard (description ≤60
+  characters, `version`/`author`/`platforms`/`metadata.hermes`, sections `When to Use`,
+  `Prerequisites`, `How to Run`, `Quick Reference`, `Procedure`, `Pitfalls`, `Verification`).
 
 ## 2026-12-21
 
-* **Creation**: Criada a skill `zeebo-dev` com `SKILL.md`, `README.md`, `LICENSE` e oito
-  referências em `references/`, condensando experiência de emulação HLE/LLE, toolchain BREW,
-  ports nativos, áudio/vídeo/assets, HID, RE e disciplina de evidência.
+* **Creation**: Created the `zeebo-dev` skill with `SKILL.md`, `README.md`, `LICENSE` and
+  eight references in `references/`, condensing experience in HLE/LLE emulation, the BREW
+  toolchain, native ports, audio/video/assets, HID, RE and evidence discipline.

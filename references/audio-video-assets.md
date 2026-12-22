@@ -1,10 +1,10 @@
 ---
 type: Reference
-title: Áudio, vídeo e assets
-description: "Codecs e IMedia, MIDI, GLES/ATITC, vídeo FMV e otimização de assets para a NAND de 1 GB."
+title: Audio, video and assets
+description: "Codecs and IMedia, MIDI/SoundFont/offload, GLES/ATITC, FMV video, and asset optimization for the 1 GB NAND."
 tags: [zeebo, audio, video, gles, assets, optimization]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97, §9 and audio/video limits"
@@ -20,150 +20,175 @@ sources:
     title: "Zeebo platform wiki"
 ---
 
-# Áudio, vídeo e assets
+# Audio, video and assets
 
-Limites de codec e áudio vêm do Developer Guide[^zeebo-developer-guide], do comportamento implementado no Zeebx[^zeebx-emu], de medições dos ports[^port-measurements] e das notas da wiki[^zeebo-wiki].
+Codec and audio limits come from the Developer Guide[^zeebo-developer-guide], the behavior implemented in Zeebx[^zeebx-emu], port measurements[^port-measurements] and the wiki notes[^zeebo-wiki].
 
-## 1. Áudio: o que o hardware e o HLE realmente tocam
+## 1. Audio: what the hardware and the HLE actually play
 
-### Limites do console
+### Console limits
 
-- Saída/mixer do Zeebo: **MIDI/wavetable** (72 vozes, tabela de 512 KiB, 44 kHz), **MP3**,
-  **PCM**, **IMA ADPCM** (formato WAV tag `0x0011`), **CMX**, **QCELP**.
-- O guia oficial (§9) permite **1 stream MIDI + até 4 `IMedia` codificados** de um mesmo tipo.
-  Trate isso como orçamento de vozes/canais ao desenhar música + SFX + vozes.
-- A firmware `1.1.2_APPS.bin` (QDSP-5) tem handlers nativos para `audio/mp3`
-  (`AEECLSID_MEDIAMP3`), `audio/wav` (`PCM`/`IMA ADPCM`), `audio/aac` (`AEECLSID_MEDIAAAC`) e
-  `AEECLSID_MEDIAPCM` (via `ISource`). **Não** há handler nativo de Ogg/Vorbis ou Opus.
-- `zeebx` (Symphonia) decodifica MP3 CBR e VBR com tag Xing/Info, Ogg/Vorbis e WAV
-  PCM/IMA ADPCM; não habilita AAC/QCP/MPEG-4. Logo um port que use Vorbis/Opus terá que
-  decodificar por software no ARM11 e alimentar `MEDIAPCM` — funciona nos dois alvos, mas custa
-  CPU (na ordem de 6–14% de um ARM11 para BGM estéreo, ~3% para voz mono; meça no seu caso).
+- Zeebo output/mixer: **MIDI/wavetable** (72 voices, 512 KiB table, 44 kHz), **MP3**,
+  **PCM**, **IMA ADPCM** (WAV tag `0x0011`), **CMX**, **QCELP**.
+- The official guide (§9) allows **1 MIDI stream + up to 4 encoded `IMedia`** of the same type.
+  Treat this as a voice/channel budget when designing music + SFX + voices.
+- The `1.1.2_APPS.bin` firmware (QDSP-5) has native handlers for `audio/mp3`
+  (`AEECLSID_MEDIAMP3`), `audio/wav` (`PCM`/`IMA ADPCM`), `audio/aac` (`AEECLSID_MEDIAAAC`) and
+  `AEECLSID_MEDIAPCM` (via `ISource`). There is **no** native Ogg/Vorbis or Opus handler.
+- `zeebx` (Symphonia) decodes CBR and VBR MP3 with an Xing/Info tag, Ogg/Vorbis and WAV
+  PCM/IMA ADPCM; it does not enable AAC/QCP/MPEG-4. So a port that uses Vorbis/Opus will have to
+  decode in software on the ARM11 and feed `MEDIAPCM` — this works on both targets, but costs
+  CPU (on the order of 6–14% of an ARM11 for stereo BGM, ~3% for mono voice; measure your own case).
 
-### API e armadilhas de `IMedia`
+### `IMedia` API and pitfalls
 
-- Classes usuais: `AEECLSID_MEDIAPCM`, `AEECLSID_MEDIAADPCM`, `AEECLSID_MEDIAMIDI`,
+- Usual classes: `AEECLSID_MEDIAPCM`, `AEECLSID_MEDIAADPCM`, `AEECLSID_MEDIAMIDI`,
   `AEECLSID_MEDIAMP3`, `AEECLSID_MEDIAAAC`.
-- `IMEDIA_SetMediaData` com `AEEMediaData{ MMD_BUFFER | MMD_FILE_NAME, ... }`; para `MMD_BUFFER`
-  mantenha o buffer vivo até `Stop`/`Release`.
-- **Sucesso de `SetMediaData`/`Play` não é som.** Capture WAV (`--dump-audio`) e compare com
-  decodificação no host (energia, forma de onda, duração, loop); para áudio de jogo, verifique
-  que a tabela de sons do próprio jogo chega ao pedido certo.
-- Concorrência: capture cada fonte sozinha e juntas na mesma duração/entrada; alinhe e compare
-  o resíduo. Dois `Play` bem-sucedidos ou RMS agregado não provam que ambas contribuem.
-- `MM_STATUS_DONE` pode chegar com `nCmd == MM_CMD_SETMEDIAPARM` (mudança de volume/pan), **não
-  é fim de música**. Filtre por `nCmd == MM_CMD_PLAY`; incremente geração antes de Stop/
-  preempção e ignore DONE/ABORT de geração anterior; libere o clipe pelo caminho do applet
-  (timer/evento), não dentro do callback.
-- `MMD_FILE_NAME` tem comportamento diferente entre classes/paths; sucesso pode ser silêncio.
-  Se MP3 por arquivo estiver mudo no HLE, tente `AEECLSID_MEDIAMP3` com `MMD_BUFFER` lido via
+- `IMEDIA_SetMediaData` with `AEEMediaData{ MMD_BUFFER | MMD_FILE_NAME, ... }`; for `MMD_BUFFER`
+  keep the buffer alive until `Stop`/`Release`.
+- **A successful `SetMediaData`/`Play` is not sound.** Capture WAV (`--dump-audio`) and compare with
+  host decoding (energy, waveform, duration, loop); for game audio, check that the game's own
+  sound table reaches the right request.
+- Concurrency: capture each source alone and together with the same duration/input; align and compare
+  the residual. Two successful `Play` calls or aggregate RMS do not prove that both contribute.
+- `MM_STATUS_DONE` can arrive with `nCmd == MM_CMD_SETMEDIAPARM` (volume/pan change); it is **not
+  end of music**. Filter on `nCmd == MM_CMD_PLAY`; increment a generation counter before Stop/
+  preemption and ignore DONE/ABORT from a previous generation; release the clip through the applet
+  path (timer/event), not inside the callback.
+- `MMD_FILE_NAME` behaves differently across classes/paths; success can be silence.
+  If file-based MP3 is silent in the HLE, try `AEECLSID_MEDIAMP3` with an `MMD_BUFFER` read via
   `IFile`.
-- Arquivo dentro de PAK: prove a cadeia inteira `PAK/IFile → buffer → MMD_BUFFER → IMedia`;
-  um probe com arquivo solto não valida o leitor de PAK.
+- File inside a PAK: prove the whole chain `PAK/IFile → buffer → MMD_BUFFER → IMedia`;
+  a probe with a loose file does not validate the PAK reader.
 
-### MIDI e wavetable
+### MIDI, wavetable, SoundFont and synthesis offload
 
-- O timbre exato do Zeebo vem da wavetable de 512 KiB do firmware; um SoundFont substituto
-  (ex.: rustysynth no Zeebx) mitiga, mas pode soar diferente do console. Diga “substituto” no
-  relatório, não “idêntico”.
-- Se o emulador/render MIDI ficar no mesmo thread do frame, música longa/stall de síntese vira
-  engasgo de áudio e de vídeo. Offload de síntese para thread/queue é uma otimização válida;
-  cuidado com fila FIFO, cancelamento de Stop e DONE virtual que podem cortar ou atrasar o fim
-  (são pendências conhecidas de implementações recentes — valide com captura, não presuma).
-- Ao gerar/editar música em port: preserve marcas de loop (intro + loop body separados) para
-  não duplicar ~45% do corpo em MP3; reencode com cuidado (bitrates muito baixos produzem
-  chiado em pratos; 128–160 kbps CBR ou VBR ~144k costumam ser o ponto de equilíbrio).
+- The Zeebo's exact timbre comes from the firmware's 512 KiB wavetable; a substitute SoundFont
+  (e.g. `rustysynth` in Zeebx) mitigates this, but may sound different from the console. Say
+  "substitute" in the report, not "identical". Eleven arcade ports deliver their soundtrack as
+  MIDI (`audio/mid` through `IMedia`); MIDI is a score, not samples[^zeebx-emu].
+- Zeebx has two MIDI backends: the built-in wavetable (the default fallback, 22,050 Hz) and the
+  sample-bank synthesizer using **`rustysynth`** (MIT, pure Rust, feature `soundfont`; enabled
+  for the core and desktop builds, so the Libretro core stays free of host audio libraries).
+  Both synthesize at 22,050 Hz and the mixer resamples; the log/report records which hypothesis
+  is in use ("no MIDI sample bank" vs "MIDI sample bank at ...").
+- Bank lookup and controls: `<device root>/soundfonts/*.sf2` or `ZEEBX_SOUNDFONT`; headless
+  `[audio] soundfont = PATH` in `config.ini` or `--soundfont=PATH`; Libretro option
+  `zeebx_soundfont`; Qt/egui Settings › Audio. Without a readable bank, MIDI falls back to the
+  wavetable and says so — it does not fail silently.
+- SF2 only: `rustysynth` rejects SF3 (MuseScore_General Lite, 32.6 MB MIT, is `.sf3` and is not
+  read by this path). `rustysynth` 1.3.6 also has a `smpl` boundary hazard that Zeebx guards
+  and tests. Do not copy Zeebulator's MIDI renderer even though its license is compatible;
+  `rustysynth` is MIT, pure Rust, and works for every build[^zeebx-emu].
+- **Long-synthesis offload (`midi::decode_nonblocking`)**: tracks up to 2 s synthesize on the
+  caller's thread; longer tracks allocate a `LiveBuffer`, return the sound immediately, and a
+  `zeebx-midi` thread (128 KiB stack) fills the buffer while the mixer waits for available
+  samples. If the thread cannot start, it falls back to blocking synthesis. On Vita the worker
+  lowers its priority because a long track on the game thread costs about a third of a frame.
+  `MAX_SECONDS = 300` caps broken scores; `long_synthesis_does_not_block_the_caller` is the gate.
+- Offload pitfalls: the FIFO queue, Stop cancellation, virtual DONE, and a consumer reading a
+  buffer before synthesis writes it can cut or delay the end; `Sound::synthesizing` / the
+  "sample not written yet" guard prevents reading uninitialized audio. Validate with a WAV
+  capture, not by ear, and do not assume the thread finished.
+- The audio refactor contract for the host path: one `AudioHost` owns the output, canonical rate
+  and log; the boundary counts produced/accepted frames and device rate; BREW's
+  `ISoundPlayer_Play` contract is one active sound per object and a new `Play` refused until
+  `Stop`; sound end follows the virtual clock, not the mixer. The #43 regression tests should
+  pin these behaviours[^zeebx-emu].
+- When generating/editing music in a port: preserve loop markers (intro + loop body separate) so as
+  not to duplicate ~45% of the body in MP3; re-encode carefully (very low bitrates produce
+  hiss on cymbals; 128–160 kbps CBR or VBR ~144k are usually the sweet spot).
 
-### Prova de áudio mínima
+### Minimal audio proof
 
-1. Sonda M0 separada com PCM, IMA ADPCM e MIDI conhecidos, via SDK oficial.
-2. Capture com `--dump-audio`; grave WAV no host.
-3. Compare duração/energia/forma de onda com um decodificador de referência (ffmpeg/sox);
-   para loop, compare trechos cruzando o período esperado.
-4. Só então plugue o mixer/engine do jogo; valide a chamada real do jogo (tabela →
-   `IMedia`) e não apenas a sonda.
+1. A separate M0 probe with known PCM, IMA ADPCM and MIDI, via the official SDK.
+2. Capture with `--dump-audio`; write WAV on the host.
+3. Compare duration/energy/waveform with a reference decoder (ffmpeg/sox);
+   for loops, compare segments crossing the expected period.
+4. Only then plug in the game's mixer/engine; validate the game's real call (table →
+   `IMedia`) and not just the probe.
 
-## 2. Vídeo e GLES
+## 2. Video and GLES
 
-- Framebuffer **640×480 RGB565**; saída composta PAL-M/NTSC; 2D via `IDisplay`/`IGraphics`/
-  `IBitmap`; 3D via **OpenGL ES 1.0+** com extensões BREW (EGL sobre `IDisplay`/`IBitmap`).
-- Boa parte dos jogos usa **`GLfixed`**. Uma implementação que só converte para float pode
-  gerar geometria torta por arredondamento; respeite a semântica fixed-point.
-- Extensões relevantes: **ATITC** (textura comprimida), matrix palette, point sprites,
+- **640×480 RGB565** framebuffer; PAL-M/NTSC composite output; 2D via `IDisplay`/`IGraphics`/
+  `IBitmap`; 3D via **OpenGL ES 1.0+** with BREW extensions (EGL over `IDisplay`/`IBitmap`).
+- Many games use **`GLfixed`**. An implementation that only converts to float can
+  produce skewed geometry from rounding; respect fixed-point semantics.
+- Relevant extensions: **ATITC** (compressed texture), matrix palette, point sprites,
   `glDrawTexOES`/`GL_OES_draw_texture`.
 - **ATITC**: header flags `1` = RGB → `GL_COMPRESSED_RGB_ATI_TC` (`0x8C92`), `2` = RGBA →
-  `0x8C93`; rejeite arquivos tiled; valide `dataOffset` e tamanho antes de decodificar.
-- **Alinhamento de upload**: `GL_UNPACK_ALIGNMENT` padrão 4 estraga/desloca `Alpha8`/`RGB888`
-  se o pitch não for múltiplo; use 1 para esses casos. Drene `glGetError` antes de checar
-  erro, não confie em extensão anunciada como prova de performance.
-- `glDrawTexOES` é uma chamada por sprite; um `SpriteBatch2D` que junta N quads num draw call
-  pode ser mais rápido em CPU, mas só troque com medição no hardware (o custo de submissão no
-  Adreno 130/MDP não é igual ao do host).
-- No Zeebx, o rasterizador de software GLES 1.1 reproduz o pipeline no host; no console real a
-  GPU é Adreno 130. Performance de GPU/`gl*` no emulador **não** prediz o hardware.
-- **Vídeo FMV** em ports (ex.: SA1): MPEG-1 Program Stream sem áudio (`ffmpeg -f mpeg
-  -c:v mpeg1video -an`) mantendo o nome `.sfd` esperado; demux de pacotes `0xE0` direto e áudio
-  separado (`mp3` no QDSP-5). `pl_mpeg` em ARM11 custa caro: 320×240 ≈ 28,5 ms/frame,
-  256×192 ≈ 14 ms/frame em um port medido — meça o seu antes de fixar resolução.
+  `0x8C93`; reject tiled files; validate `dataOffset` and size before decoding.
+- **Upload alignment**: the default `GL_UNPACK_ALIGNMENT` of 4 corrupts/shifts `Alpha8`/`RGB888`
+  if the pitch is not a multiple; use 1 for those cases. Drain `glGetError` before checking for an
+  error; don't treat an advertised extension as proof of performance.
+- `glDrawTexOES` is one call per sprite; a `SpriteBatch2D` that merges N quads into one draw call
+  may be faster on the CPU, but only switch with measurement on the hardware (the submission cost on
+  the Adreno 130/MDP is not the same as on the host).
+- In Zeebx, the GLES 1.1 software rasterizer reproduces the pipeline on the host; on the real console the
+  GPU is the Adreno 130. GPU/`gl*` performance in the emulator does **not** predict the hardware.
+- **FMV video** in ports (e.g. SA1): MPEG-1 Program Stream without audio (`ffmpeg -f mpeg
+  -c:v mpeg1video -an`) keeping the expected `.sfd` name; demux `0xE0` packets directly and audio
+  separately (`mp3` on QDSP-5). `pl_mpeg` on the ARM11 is expensive: 320×240 ≈ 28.5 ms/frame,
+  256×192 ≈ 14 ms/frame in one measured port — measure yours before fixing a resolution.
 
-## 3. Assets e distribuição no cartão/NAND
+## 3. Assets and distribution on the card/NAND
 
-- NAND do console = **1 GB compartilhada** (firmware + jogos + saves + cache). Um port grande
-  precisa caber com margem; perfis típicos (medidos em SA1) vão de “alta fidelidade ≤620 MiB”
-  a “eNAND lite ≤230 MiB” conforme o alvo; defina orçamento explícito e margem.
-- Nada de truques de CD-R do Dreamcast (setores dummy, TOC GD-ROM, `adxenc`) no pacote Zeebo:
-  não há hardware ADX/GD-ROM e setor dummy desperdiça flash.
-- Cadeia de build de pacote: staging separado → transformações → verificação no emulador →
-  instalação. **Nunca** sobrescreva a origem in-place sem caminho de saída explícito; backup e
-  compare hashes antes/depois.
-- Substituições de assets (áudio, vídeo, texturas) precisam de **stub/hook correspondente**:
-  não apague `.adx`/`.afs`/`.mlt`/`.prs`/programas SH-4 sem registrar o hook que devolve o
-  arquivo virtual (`zgdfs`/`zADXF_LoadPartition`/overlay) e sem validar que o jogo pede por
-  ele. Remover arquivo não referenciado é diferente de remover arquivo cujo open falha e o
-  jogo reinicia.
-- Texturas do port Zeebo: formatos ATITC/PALETTE4-8/16bpp conforme o motor; se houver
-  tradução de textura (ex.: PVR/DC → ATITC/palette), valide visualmente em cenas específicas,
-  não só o total de bytes.
-- Otimização de tamanho é **não destrutiva** por padrão: perfil/config, staging, reencode de
-  BGM/voz/SFX/vídeo, deduplicação de waves, remoção de sobras não referenciadas. Toda economia
-  entra com orçamento, arquivo gerado/hash e gate de verificação.
-- Verifique com números: tamanho total e por pasta, pico de heap no jogo, tempo de carga de
-  fase, taxa de quadros; e capture um trecho do jogo real (não só o menu) depois da mudança.
-- `zeebx` lê arquivos por diretório do módulo mas rejeita symlink; para arquivos grandes use
-  hard link ou caminho real. Para instalar/rodar com cartões, o VFS mapeia `fs:/card0`/drives
-  conforme opções do projeto; teste no frontend alvo.
+- Console NAND = **1 GB shared** (firmware + games + saves + cache). A large port
+  must fit with margin; typical profiles (measured on SA1) range from "high fidelity ≤620 MiB"
+  to "eNAND lite ≤230 MiB" depending on the target; define an explicit budget and margin.
+- No Dreamcast CD-R tricks (dummy sectors, GD-ROM TOC, `adxenc`) in the Zeebo package:
+  there is no ADX/GD-ROM hardware and a dummy sector wastes flash.
+- Package build chain: separate staging → transformations → emulator verification →
+  installation. **Never** overwrite the source in place without an explicit output path; back up and
+  compare hashes before/after.
+- Asset replacements (audio, video, textures) need a **corresponding stub/hook**:
+  don't delete `.adx`/`.afs`/`.mlt`/`.prs`/SH-4 programs without recording the hook that returns the
+  virtual file (`zgdfs`/`zADXF_LoadPartition`/overlay) and without validating that the game asks for
+  it. Removing an unreferenced file is different from removing a file whose open fails and the
+  game restarts.
+- Zeebo port textures: ATITC/PALETTE4-8/16bpp formats depending on the engine; if there is
+  texture translation (e.g. PVR/DC → ATITC/palette), validate visually in specific scenes,
+  not just total bytes.
+- Size optimization is **non-destructive** by default: profile/config, staging, re-encoding of
+  BGM/voice/SFX/video, wave deduplication, removal of unreferenced leftovers. Every saving
+  comes with a budget, a generated file/hash and a verification gate.
+- Verify with numbers: total and per-folder size, in-game heap peak, level load time,
+  frame rate; and capture a segment of the real game (not just the menu) after the change.
+- `zeebx` reads files by module directory but rejects symlinks; for large files use a
+  hard link or a real path. To install/run with cards, the VFS maps `fs:/card0`/drives
+  according to project options; test on the target frontend.
 
-## 4. Formatos e compressão de assets
+## 4. Asset formats and compression
 
-- `.qxt/.qxm/.qxa` (QXEngine): textura/modelo/animação; o QXEngine é uma lib ARM que roda no
-  JIT desde que as APIs BREW existam.
-- `.bar/.brf`: recursos BREW; strings/bitmaps/i18n por idioma.
-- `.ggz`: assets comprimidos usados em títulos; há unpackers abertos (ex. `ggzbrewtools`,
-  `ggzupk.py`). Confira o formato real antes de confiar em tabela de offsets.
-- Formatos proprietários de áudio/vídeo de ports (`.zva`, `.zsf`, `.zsf`/`.ztx`, PVR, `.sfd`)
-  são **específicos de cada port/jogo**. Estude a tabela e o loader do jogo alvo; não importe
-  o formato do port vizinho só porque é Sonic.
+- `.qxt/.qxm/.qxa` (QXEngine): texture/model/animation; QXEngine is an ARM lib that runs on the
+  JIT as long as the BREW APIs exist.
+- `.bar/.brf`: BREW resources; strings/bitmaps/i18n per language.
+- `.ggz`: compressed assets used in titles; there are open unpackers (e.g. `ggzbrewtools`,
+  `ggzupk.py`). Check the real format before trusting an offset table.
+- Proprietary audio/video formats of ports (`.zva`, `.zsf`, `.ztx`, PVR, `.sfd`)
+  are **specific to each port/game**. Study the target game's table and loader; don't import
+  the neighboring port's format just because it's Sonic.
 
-## 5. Checklist de evidência para áudio/vídeo/assets
+## 5. Evidence checklist for audio/video/assets
 
-- [ ] WAV capturado e comparado no host (forma de onda/energia/duração/loop), não só
-      retorno de API.
-- [ ] Pelo menos dois frames de jogo real (não só menu) e um log correlacionado.
-- [ ] Se trocou asset: arquivo de origem preservado, staging explícito, hash antes/depois,
-      gate do projeto verde.
-- [ ] Se afirma performance: número de ms/frame, FPS ou tempo de carga medido no alvo da
-      afirmação (zeebx ≠ console; CPU ≠ GPU).
-- [ ] Lacunas explícitas: codec não testado no hardware, QDSP vs software, GPU Adreno vs
-      rasterizador, tamanho do pacote final e margem na NAND.
+- [ ] WAV captured and compared on the host (waveform/energy/duration/loop), not just the
+      API return.
+- [ ] At least two frames of the real game (not just the menu) and a correlated log.
+- [ ] If an asset was swapped: source file preserved, explicit staging, hash before/after,
+      project gate green.
+- [ ] If claiming performance: ms/frame, FPS or load time measured on the target of the
+      claim (zeebx ≠ console; CPU ≠ GPU).
+- [ ] Explicit gaps: codec untested on hardware, QDSP vs software, Adreno GPU vs
+      rasterizer, final package size and NAND margin.
 
-## Relacionados
+## Related
 
-- [Plataforma](platform.md) — limites de áudio, GPU, memória e NAND.
-- [Ports nativos](native-ports.md) — como as sondas de áudio entram no port.
-- [Evidência e proveniência](testing-provenance.md) — como provar som/vídeo e rotular HLE.
-- [Índice de referências](index.md) — catálogo OKF desta pasta.
+- [Platform](platform.md) — audio, GPU, memory and NAND limits.
+- [Native ports](native-ports.md) — how audio probes enter the port.
+- [Evidence and provenance](testing-provenance.md) — how to prove sound/video and label HLE.
+- [Reference index](index.md) — OKF catalog of this folder.
 
-[^zeebo-developer-guide]: Zeebo Developer Guide 0.97, §9 (áudio) e seções de vídeo/GLES.
-[^zeebx-emu]: ZeebxTeam/zeebx-emu — implementação de áudio/vídeo e GLES.
-[^port-measurements]: Medições de áudio, vídeo e assets dos ports (2026).
-[^zeebo-wiki]: requeijaum/zeebo-wiki — notas de plataforma e GLES.
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97, §9 (audio) and video/GLES sections.
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — audio/video and GLES implementation.
+[^port-measurements]: Port audio, video and asset measurements (2026).
+[^zeebo-wiki]: requeijaum/zeebo-wiki — platform and GLES notes.

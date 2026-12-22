@@ -1,10 +1,10 @@
 ---
 type: Reference
-title: Controles USB HID do Zeebo
-description: "IHID, hid_devices.cfg, VID/PID dos controles oficiais, Dragon/Z-Pad no Linux e Boomerang real."
+title: Zeebo USB HID Controllers
+description: "IHID, hid_devices.cfg, official controller VID/PIDs, Dragon/Z-Pad on Linux, and the real Boomerang."
 tags: [zeebo, hid, input, controllers, dragon, zpad, boomerang]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97, IHID and peripheral sections"
@@ -20,50 +20,49 @@ sources:
     title: "Device capture measurements"
 ---
 
-# Controles USB HID do Zeebo
+# Zeebo USB HID Controllers
 
-IHID e limites do hardware vêm do Developer Guide[^zeebo-developer-guide]; a configuração original é a `hid_devices.cfg`[^hid-devices-cfg]; as medições locais estão em `capture-measurements`[^capture-measurements] e o comportamento no Zeebx em `zeebx-emu`[^zeebx-emu].
+IHID and hardware limits come from the Developer Guide[^zeebo-developer-guide]; the original configuration is `hid_devices.cfg`[^hid-devices-cfg]; local measurements are in `capture-measurements`[^capture-measurements] and Zeebx behavior is in `zeebx-emu`[^zeebx-emu].
 
-## 1. Como o Zeebo vê os controles (guest)
+## 1. How the Zeebo sees controllers (guest)
 
-- A entrada é `IHID` / `IHIDDevice` / `ISignal` (extensão BREW do Zeebo). Não é teclado de
-  celular BREW, embora o mesmo app também receba `EVT_KEY`/AVK.
-- `IHID::GetConnectedDevices(type, ...)` enumera; `IHID::GetDeviceInfo` devolve:
+- Input is `IHID` / `IHIDDevice` / `ISignal` (a Zeebo BREW extension). It is not a BREW
+  phone keypad, although the same app also receives `EVT_KEY`/AVK.
+- `IHID::GetConnectedDevices(type, ...)` enumerates; `IHID::GetDeviceInfo` returns:
   `AEEHIDDeviceInfo { nDeviceType, wProductID, wVendorID, bBluetoothDevice }`.
-- Tipos UID: joystick **`0x0106c3fd`**, teclado `0x0106c3fc`, mouse `0x0106c3fb`.
-- Controles oficiais:
+- UID types: joystick **`0x0106c3fd`**, keyboard `0x0106c3fc`, mouse `0x0106c3fb`.
+- Official controllers:
 
-| Controle | VID | PID | Tipo | Observação |
+| Controller | VID | PID | Type | Notes |
 |---|---|---|---|---|
-| **Zeebo Dragon** (novo) | `0x1EAA` | `0x0135` | joystick `0x0106c3fd` | no Linux expõe `1eaa:0135`; nome do sistema pode aparecer como `My Power Usb Game Pad` |
-| **Z-Pad** (original) | `0x1A5C` | `0x3033` | joystick `0x0106c3fd` | par esperado da tabela; captura física no host ainda não medida em todos os cenários |
-| **Boomerang** (controle+girô) | `0x15A2` | `0x0003` | joystick | receptor real no Linux; precisa de ativação por output report |
+| **Zeebo Dragon** (new) | `0x1EAA` | `0x0135` | joystick `0x0106c3fd` | on Linux exposes `1eaa:0135`; the system name may show as `My Power Usb Game Pad` |
+| **Z-Pad** (original) | `0x1A5C` | `0x3033` | joystick `0x0106c3fd` | pair expected from the table; physical capture on the host not yet measured in all scenarios |
+| **Boomerang** (controller+gyro) | `0x15A2` | `0x0003` | joystick | real receiver on Linux; needs activation by output report |
 
-- **O guest distingue Dragon de Z-Pad pelo VID/PID**, não por um descritor HID cru: ambos têm
-  o mesmo tipo UID, mesmos UIDs de botões e eixos. Jogos que mudam fala/controle conforme o
-  modelo (ex.: Boomerang Sports, Zeebo Extreme) consultam isso.
-- No Zeebx, a escolha do modelo no guest (`Z-Pad`/`Dragon`/`Boomerang`) determina o VID/PID
-  devolvido por `GetDeviceInfo`. O host físico é visto por VID/PID no PC, mas o emulador não
-  auto-troca o modelo do guest pelo VID/PID físico (o usuário escolhe; confirme no checkout
-  atual antes de afirmar o contrário).
-- `AEEIID_IHIDRawDevice = 0x1088045` não foi achado nos SDKs/firmware em mãos; trate como não
-  provado. `IHID::QueryInterface` do zeebx devolve o mesmo ponteiro para qualquer IID; uma
-  sonda de interface crua “disponível” no emulador não prova nada — marque `p == device` como
-  alias/stub.
-- `GetConnectedDevices` com `type = 0` pode retornar 0 no zeebx; enumere pelo UID do joystick.
-- `GetNextButtonEvent` vazio: o header/documentação diz `AEE_ENOMORE (47)`, o HLE testado
-  respondeu `EFAILED (1)`. Trate **os dois** como “fila vazia” e mostre o código recebido em
-  diagnóstico; não use um só como verdade.
-- Estouro de buffer/uso após `Release`: cancele a `ISignal`/callback e não deixe o objeto ser
-  destruído com eventos pendentes.
-- Home/AVK: o botão físico HOME do pad tem UID próprio no `hid_devices.cfg`; no teclado, HOME
-  é `AVK_CLR`. O `start` do pad chega ao app como `AVK_ZB_CONFIRM 0xe064`, não `AVK_SELECT`.
-- Jogo comercial abre IHID por si; homebrew não “injeta” input nele. O que você testa com
-  `--keys` é o caminho de pad do applet, não o jogo comercial.
+- **The guest tells Dragon from Z-Pad by VID/PID**, not by a raw HID descriptor: both have
+  the same UID type, same button and axis UIDs. Games that change speech/controls depending on
+  the model (e.g. Boomerang Sports, Zeebo Extreme) query this.
+- In Zeebx, the model chosen in the guest (`Z-Pad`/`Dragon`/`Boomerang`) determines the VID/PID
+  returned by `GetDeviceInfo`. The physical host is seen by VID/PID on the PC, but the emulator does not
+  auto-switch the guest model from the physical VID/PID (the user chooses; confirm in the current
+  checkout before claiming otherwise).
+- `AEEIID_IHIDRawDevice = 0x1088045` was not found in the SDKs/firmware at hand; treat it as not
+  proven. Zeebx's `IHID::QueryInterface` returns the same pointer for any IID; a "available" raw-interface
+  probe in the emulator proves nothing — flag `p == device` as alias/stub.
+- `GetConnectedDevices` with `type = 0` may return 0 in zeebx; enumerate by the joystick UID.
+- Empty `GetNextButtonEvent`: the header/documentation says `AEE_ENOMORE (47)`, the tested HLE
+  answered `EFAILED (1)`. Treat **both** as "queue empty" and show the received code in
+  diagnostics; do not take either one alone as truth.
+- Buffer overflow/use after `Release`: cancel the `ISignal`/callback and do not let the object be
+  destroyed with pending events.
+- Home/AVK: the pad's physical HOME button has its own UID in `hid_devices.cfg`; on the keyboard, HOME
+  is `AVK_CLR`. The pad's `start` reaches the app as `AVK_ZB_CONFIRM 0xe064`, not `AVK_SELECT`.
+- A commercial game opens IHID by itself; homebrew does not "inject" input into it. What you test with
+  `--keys` is the applet's pad path, not the commercial game.
 
-## 2. `hid_devices.cfg` da firmware
+## 2. Firmware `hid_devices.cfg`
 
-Arquivo de configuração mapeia VID:PID para UIDs de botões/eixos (formato conhecido):
+The configuration file maps VID:PID to button/axis UIDs (known format):
 
 ```
 VID:0x1234:PID:0x5678
@@ -78,150 +77,150 @@ AXIS:RZ:UID
 [RUMBLE:...]
 ```
 
-- Não há linha de hat nem comando de inicialização. Hats/valores digitais chegam como botões
-  conforme o driver genérico/descritor do controle; confirme o comportamento no aparelho.
-- O firmware tem driver HID genérico (strings `HID_GEN ATTACH` em `1.1.2_APPS.bin`), lê o report
-  descriptor e entrega relatórios. `hid_devices.cfg` pode ser copiado do SD para memória interna
-  (ZeeUtils) em console desbloqueado.
-- **Nunca substitua o arquivo inteiro**: preserve as entradas dos controles oficiais e faça
-  merge. Cópias de SDK/rootfs de emulador não são confirmação do console.
-- Referências: cfg do simulador (Xbox 360, Zeebo pads), rootfs do Zeemu (adiciona DualShock 4),
-  cfg original do console publicada no tripleoxygen (inclui linha `RUMBLE` do Boomerang).
-- Controles que exigem init (DS3 feature report `0xF4`, Switch Pro handshake USB) ou classe
-  vendor (Xbox 360/One) **não** entram pela rota `hid_devices.cfg`; precisariam de acesso HID
-  cru no app (não provado) ou de uma ponte USB.
-- USB4Maple (RP2040) e autoconfig do RetroArch não servem como tabela de VID:PID do Zeebo: o
-  adaptador roda outra stack USB e os índices de botão do autoconfig pertencem ao driver do
-  host.
+- There is no hat line and no init command. Hats/digital values arrive as buttons
+  according to the generic driver/the controller's descriptor; confirm the behavior on the device.
+- The firmware has a generic HID driver (`HID_GEN ATTACH` strings in `1.1.2_APPS.bin`), reads the report
+  descriptor and delivers reports. `hid_devices.cfg` can be copied from the SD card to internal memory
+  (ZeeUtils) on an unlocked console.
+- **Never replace the whole file**: preserve the entries for the official controllers and
+  merge. SDK/emulator rootfs copies are not confirmation from the console.
+- References: simulator cfg (Xbox 360, Zeebo pads), Zeemu rootfs (adds DualShock 4),
+  original console cfg published on tripleoxygen (includes the Boomerang `RUMBLE` line).
+- Controllers that require init (DS3 feature report `0xF4`, Switch Pro USB handshake) or a vendor
+  class (Xbox 360/One) do **not** go through the `hid_devices.cfg` route; they would need raw HID
+  access in the app (not proven) or a USB bridge.
+- USB4Maple (RP2040) and RetroArch autoconfig do not work as a Zeebo VID:PID table: the
+  adapter runs a different USB stack and autoconfig button indices belong to the host
+  driver.
 
-## 3. Host Linux: capturar e mapear um controle
+## 3. Linux host: capturing and mapping a controller
 
-1. Identifique o aparelho exato: `lsusb`/`/sys/bus/hid/devices/...`, depois
-   `usbhid-dump -m vid:pid` e `lsusb -v -d vid:pid` para o descritor. Se libusb bloquear, leia
-   `/sys/bus/hid/devices/<...>/report_descriptor` e registre a origem.
-2. Para ver botões/eixos ao vivo, leia `/dev/input/eventN` (evdev). Isto é a saída já
-   decodificada pelo kernel, **não** o relatório USB cru. Em 64-bit, `input_event` tem valor
-   `i32` com sinal: `struct.Struct("@llHHi")`; parsear como unsigned transforma eixo negativo
-   em número gigante.
-3. Se um log mostra bytes de descriptor de configuração (`09 02 ...`) onde esperava report
-   descriptor, o report descriptor real não foi coletado.
-4. Registre cada tecla/analógico pressionado por nome (não confie só no nome do produto).
+1. Identify the exact device: `lsusb`/`/sys/bus/hid/devices/...`, then
+   `usbhid-dump -m vid:pid` and `lsusb -v -d vid:pid` for the descriptor. If libusb blocks, read
+   `/sys/bus/hid/devices/<...>/report_descriptor` and record the source.
+2. To see buttons/axes live, read `/dev/input/eventN` (evdev). This is output already
+   decoded by the kernel, **not** the raw USB report. On 64-bit, `input_event` has a signed
+   `i32` value: `struct.Struct("@llHHi")`; parsing as unsigned turns a negative axis
+   into a giant number.
+3. If a log shows configuration descriptor bytes (`09 02 ...`) where you expected a report
+   descriptor, the real report descriptor was not collected.
+4. Record each key/analog pressed by name (do not rely only on the product name).
 
-### Zeebo Dragon (`1eaa:0135`) no Linux — medido
+### Zeebo Dragon (`1eaa:0135`) on Linux — measured
 
-No Linux o Dragon expõe 12 botões em `BTN_JOYSTICK..BTN_BASE6` (288–299), stick direito em
-`ABS_Z`/`ABS_RZ` e D-pad em `ABS_HAT0X/Y`. O gilrs não tem entrada embutida para esse VID:PID
-e o mapping default só conhece `BTN_SOUTH..`/`ABS_RX/RY`; botões e stick direito ficam mudos.
-O Zeebx registra o mapping SDL antes de `GilrsBuilder::build()` e expõe `mapping_source`
-(`SdlMappings` vs `Default`) em `zeebx controls`.
+On Linux the Dragon exposes 12 buttons on `BTN_JOYSTICK..BTN_BASE6` (288–299), right stick on
+`ABS_Z`/`ABS_RZ` and D-pad on `ABS_HAT0X/Y`. gilrs has no built-in entry for this VID:PID
+and the default mapping only knows `BTN_SOUTH..`/`ABS_RX/RY`; buttons and right stick stay silent.
+Zeebx registers the SDL mapping before `GilrsBuilder::build()` and exposes `mapping_source`
+(`SdlMappings` vs `Default`) in `zeebx controls`.
 
-Mapping medido (botão físico → evdev → nome SDL/gilrs):
+Measured mapping (physical button → evdev → SDL/gilrs name):
 
-| Controle físico | evdev | SDL/gilrs |
+| Physical control | evdev | SDL/gilrs |
 |---|---|---|
-| Botão 1 (baixo) | `BTN_JOYSTICK` 288 (b0) | `a` (South) |
-| Botão 2 (esquerda) | `BTN_THUMB` 289 (b1) | `x` (West) |
-| Botão 3 (cima) | `BTN_THUMB2` 290 (b2) | `y` (North) |
-| Botão 4 (direita) | `BTN_TOP` 291 (b3) | `b` (East) |
+| Button 1 (down) | `BTN_JOYSTICK` 288 (b0) | `a` (South) |
+| Button 2 (left) | `BTN_THUMB` 289 (b1) | `x` (West) |
+| Button 3 (up) | `BTN_THUMB2` 290 (b2) | `y` (North) |
+| Button 4 (right) | `BTN_TOP` 291 (b3) | `b` (East) |
 | ZR | `BTN_TOP2` 292 (b4) | `rightshoulder` |
 | ZL | `BTN_BASE` 294 (b6) | `leftshoulder` |
 | HOME | `BTN_BASE4` 297 (b9) | `back` |
-| clique stick esquerdo | `BTN_BASE5` 298 (b10) | `leftstick` |
-| clique stick direito | `BTN_BASE6` 299 (b11) | `rightstick` |
+| left stick click | `BTN_BASE5` 298 (b10) | `leftstick` |
+| right stick click | `BTN_BASE6` 299 (b11) | `rightstick` |
 | D-pad | `ABS_HAT0X/Y` | `dpup:h0.1, dpdown:h0.4, dpleft:h0.8, dpright:h0.2` |
-| stick esquerdo | `ABS_X`, `ABS_Y` | `leftx:a0, lefty:a1` |
-| stick direito — eixos | `ABS_Z`, `ABS_RZ` | `rightx:a2, righty:a3` |
-| `BTN_PINKIE` 293, `BTN_BASE2` 295, `BTN_BASE3` 296 | nunca dispararam na unidade testada | sem botão START visível |
+| left stick | `ABS_X`, `ABS_Y` | `leftx:a0, lefty:a1` |
+| right stick — axes | `ABS_Z`, `ABS_RZ` | `rightx:a2, righty:a3` |
+| `BTN_PINKIE` 293, `BTN_BASE2` 295, `BTN_BASE3` 296 | never fired on the tested unit | no visible START button |
 
-String SDL medida:
+Measured SDL string:
 
 ```text
 03000000aa1e00003501000010010000,Zeebo Dragon (1eaa:0135),a:b0,b:b3,x:b1,y:b2,back:b9,leftshoulder:b6,rightshoulder:b4,leftstick:b10,rightstick:b11,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a2,righty:a3,platform:Linux,
 ```
 
-Migração: instalações antigas podiam salvar o nome do dispositivo como
-`My Power Usb Game Pad`; ao carregar, esse nome deve virar o nome do mapping
-`Zeebo Dragon (1eaa:0135)` sem tocar em seleções do Boomerang. O app `zeebx controls` deve
-imprimir sistema, VID:PID e fonte do mapping para que falha de mapping seja visível.
+Migration: old installs could save the device name as
+`My Power Usb Game Pad`; on load, that name must become the mapping name
+`Zeebo Dragon (1eaa:0135)` without touching Boomerang selections. The `zeebx controls` app should
+print system, VID:PID and mapping source so that a mapping failure is visible.
 
-### Boomerang receptor (`15a2:0003`) — medido no Linux
+### Boomerang receiver (`15a2:0003`) — measured on Linux
 
-- Relatório HID cru tem 10 bytes a ~125 Hz. **Sem o relatório de ativação**, bytes 0–6 ficam
-  estáticos `7f 7f 7f 7f 0b 7f 7f`; byte 7 é contador de 8 bits (~0,8 s por 100 relatórios),
-  byte 8 low nibble é o hat e high nibble botões 1–4, byte 9 botões 5–12. O evdev do Linux
-  espelha só hat/botões nesse estado e não expõe acelerômetro.
-- A cfg oficial do console define um output report de 7 bytes via
-  `RUMBLE:F3000000000000:RRRRLLLL000000`. O trace do Zeebo Sports Queimada mostra
-  `IHIDDevice::Rumble(this, 0x300, 0x7800)`; o relatório que ativa é
-  `00 78 00 03 00 00 00` (RRRR=`0x7800` LE em bytes 0–1, LLLL=`0x0300` LE em bytes 2–3, três
-  zeros). Ele *latcha*: uma escrita ativa o streaming do acelerômetro.
-- **Quirk do Linux**: o receptor tem output report sem Report ID e sem endpoint OUT; o hidraw
-  cai em `raw_request` tratando `buf[0]` como Report ID. Escrever 7 bytes `00 78 ...` emite
-  `SET_REPORT wValue=0x0278` (Report ID 0x78), costuma dar timeout e `written: 7` engana.
-  Escreva **8 bytes com Report ID 0 na frente**: `00 00 78 00 03 00 00 00`; emite
-  `wValue=0x0200` e retorna `written: 8`.
-- Leitor no Linux/zeebx: abra hidraw `O_NONBLOCK` e retry em `WouldBlock`/`Interrupted` tanto
-  na escrita de ativação de 8 bytes quanto nas leituras. Escrita bloqueante num receptor sem
-  endpoint OUT pode travar com nó aberto e `with_accelerometer=false`. Não auto-selecione o
-  receptor na GUI: a escolha (checkbox/lista) é a autoridade, e quando desligado o fallback
-  Wii Remote continua intacto. A regra udev deve cobrir `SUBSYSTEM=="hidraw"` para
-  `15a2:0003` com `TAG+="uaccess"`; `udevadm trigger --subsystem-match=hidraw --action=change`.
-  O leitor pode tentar de novo a cada segundo sem replug.
-- Relatório ativado: byte 0 = accel X, 1 = Y, 2 = Z (centro `0x80`; ~**45,3 counts/g** medido;
-  os campos do pacote do Zeebx usam 60 unidades/g, então divida/multiplique na conversão).
-  Byte 3 = botões em lógica invertida (`0xff` solto; ex.: `0xfd` = botão 2 pressionado); byte 4
-  = metadado de player/tipo; bytes 5–6 = metadados dependentes do tipo; byte 7 = contador de
-  8 bits; byte 8 = hat + botões 1–4; byte 9 = botões 5–12. Após ativar, o evdev emite milhares
-  de eventos em AXIS 0..5 e ABS_MISC 40, e os bytes 0–6 variam.
-- Escala e filtro medidos: 60 unidades/g no pacote deixava a gravidade em ~0,77 g e o steering
-  curto; divida por 45,3 counts/g e mantenha 60 no pacote do jogo. Para jitter, use
-  `MotionFilter` (alpha 0,35 + histerese de saída 0,02 g por eixo); o aviso de calibração
-  também precisa de histerese (0,05 g para entrar, 0,09 g para sair). Em saves legados de
-  calibração real (escala ~0,77), trate com a escala antiga 60/45,3, exceto na identidade.
-  Eixos marcados: centro da direção ≈ (114,169,136); esquerda ≈ (166,145,137); direita ≈
-  (81,115,141); frente ≈ (128,121,173); trás ≈ (126,124,88); mesa ≈ (127,131,174). Pitch mistura
-  Y/Z com X quase constante; roll mistura X/Y com Z quase constante.
-- **Valide ativação a frio**: um receptor já ativado continua streamando após falha; desligue e
-  ligue a autorização USB (`echo 0`/`echo 1` em
-  `/sys/bus/usb/devices/<porta>/authorized` com permissão) ou replugue, e confirme que o
-  binário é o recém-compilado. `accelerometer: not yet` seguido de “no real Boomerang receiver”
-  é a assinatura de escrita bloqueante, não de aparelho morto.
-- Permissão: entradas `/dev/hidraw` são root-only sem regra udev; o leitor deve reportar
-  `permission_denied` e o frontend oferecer o desbloqueio, não fingir que o dispositivo sumiu.
+- The raw HID report is 10 bytes at ~125 Hz. **Without the activation report**, bytes 0–6 stay
+  static `7f 7f 7f 7f 0b 7f 7f`; byte 7 is an 8-bit counter (~0.8 s per 100 reports),
+  byte 8 low nibble is the hat and high nibble buttons 1–4, byte 9 buttons 5–12. Linux evdev
+  mirrors only hat/buttons in this state and does not expose the accelerometer.
+- The console's official cfg defines a 7-byte output report via
+  `RUMBLE:F3000000000000:RRRRLLLL000000`. The Zeebo Sports Queimada trace shows
+  `IHIDDevice::Rumble(this, 0x300, 0x7800)`; the report that activates is
+  `00 78 00 03 00 00 00` (RRRR=`0x7800` LE in bytes 0–1, LLLL=`0x0300` LE in bytes 2–3, three
+  zeros). It *latches*: one write turns on accelerometer streaming.
+- **Linux quirk**: the receiver has an output report with no Report ID and no OUT endpoint; hidraw
+  falls back to `raw_request` treating `buf[0]` as the Report ID. Writing 7 bytes `00 78 ...` emits
+  `SET_REPORT wValue=0x0278` (Report ID 0x78), usually times out, and `written: 7` is misleading.
+  Write **8 bytes with Report ID 0 in front**: `00 00 78 00 03 00 00 00`; it emits
+  `wValue=0x0200` and returns `written: 8`.
+- Linux/zeebx reader: open hidraw `O_NONBLOCK` and retry on `WouldBlock`/`Interrupted` both
+  on the 8-byte activation write and on reads. A blocking write to a receiver with no
+  OUT endpoint can hang with the node open and `with_accelerometer=false`. Do not auto-select the
+  receiver in the GUI: the choice (checkbox/list) is the authority, and when off the
+  Wii Remote fallback stays intact. The udev rule must cover `SUBSYSTEM=="hidraw"` for
+  `15a2:0003` with `TAG+="uaccess"`; `udevadm trigger --subsystem-match=hidraw --action=change`.
+  The reader may retry every second without a replug.
+- Activated report: byte 0 = accel X, 1 = Y, 2 = Z (center `0x80`; ~**45.3 counts/g** measured;
+  Zeebx packet fields use 60 units/g, so divide/multiply in the conversion).
+  Byte 3 = buttons in inverted logic (`0xff` released; e.g. `0xfd` = button 2 pressed); byte 4
+  = player/type metadata; bytes 5–6 = type-dependent metadata; byte 7 = 8-bit counter;
+  byte 8 = hat + buttons 1–4; byte 9 = buttons 5–12. After activation, evdev emits thousands
+  of events on AXIS 0..5 and ABS_MISC 40, and bytes 0–6 vary.
+- Measured scale and filter: 60 units/g in the packet left gravity at ~0.77 g and steering
+  short; divide by 45.3 counts/g and keep 60 in the game packet. For jitter, use
+  `MotionFilter` (alpha 0.35 + output hysteresis 0.02 g per axis); the calibration
+  warning also needs hysteresis (0.05 g to enter, 0.09 g to leave). For legacy saves of
+  real calibration (scale ~0.77), handle with the old scale 60/45.3, except in the identity.
+  Marked axes: steering center ≈ (114,169,136); left ≈ (166,145,137); right ≈
+  (81,115,141); forward ≈ (128,121,173); back ≈ (126,124,88); table ≈ (127,131,174). Pitch mixes
+  Y/Z with nearly constant X; roll mixes X/Y with nearly constant Z.
+- **Validate activation cold**: an already-activated receiver keeps streaming after a failure; turn the USB authorization
+  off and on (`echo 0`/`echo 1` to
+  `/sys/bus/usb/devices/<port>/authorized` with permission) or replug, and confirm that the
+  binary is the freshly built one. `accelerometer: not yet` followed by "no real Boomerang receiver"
+  is the signature of a blocking write, not of a dead device.
+- Permission: `/dev/hidraw` entries are root-only without a udev rule; the reader must report
+  `permission_denied` and the frontend offer the unlock, not pretend the device vanished.
 
-## 4. Teste no Zeebx
+## 4. Testing in Zeebx
 
-- `zeebx controls` lista dispositivos do host, sistema/VID:PID e fonte do mapping; use para
-  confirmar se o controle físico foi reconhecido e se o mapping certo está ativo.
-- `--keys=ms:botão[:duração]` injeta no **pad**; `--key-names=ms:nome` injeta `EVT_KEY` do
-  teclado BREW (`select`, `right`, `clr`, `confirma`). São caminhos diferentes.
-- Para sonda IHID de homebrew: crie via `AEEUID_HID_Joystick_Device`, faça polling sem bloquear,
-  mostre o código de retorno no video/serial; verifique `GetConnectedDevices` por tipo e não
-  confie em `QueryInterface` do emulador.
-- Captura visual/serial: `--dump-surfaces=DIR`/`--dump`/`--shots`, `--serial=PATH`; o teste de
-  botão precisa mostrar mudança visível **e** o nome do botão certo (não só “pressionou”).
-- O emulador pode ter mapping SDL injetado por variável de ambiente em builds antigos; no
-  checkout atual o Dragon já entra pelo código. Se algo não responder, separe: (a) host viu o
-  dispositivo? (b) o mapping existe/fonte? (c) o applet lê `IHID`? (d) o jogo comercial lê o
-  seu próprio IHID? — cada etapa tem evidência diferente.
+- `zeebx controls` lists host devices, system/VID:PID and mapping source; use it to
+  confirm whether the physical controller was recognized and whether the right mapping is active.
+- `--keys=ms:button[:duration]` injects into the **pad**; `--key-names=ms:name` injects BREW keyboard
+  `EVT_KEY` (`select`, `right`, `clr`, `confirma`). They are different paths.
+- For a homebrew IHID probe: create via `AEEUID_HID_Joystick_Device`, poll without blocking,
+  show the return code on video/serial; check `GetConnectedDevices` by type and do not
+  trust the emulator's `QueryInterface`.
+- Visual/serial capture: `--dump-surfaces=DIR`/`--dump`/`--shots`, `--serial=PATH`; the button
+  test must show a visible change **and** the right button name (not just "pressed").
+- The emulator may have the SDL mapping injected by an environment variable in old builds; in the
+  current checkout the Dragon already comes in through code. If something does not respond, separate: (a) did the host see the
+  device? (b) does the mapping exist/what is its source? (c) does the applet read `IHID`? (d) does the commercial game read
+  its own IHID? — each step has different evidence.
 
-## 5. Lacunas conhecidas
+## 5. Known gaps
 
-- Z-Pad físico (`1a5c:3033`) no host Linux: par VID/PID esperado pela tabela, mas captura
-  completa de evdev/mapping como a do Dragon ainda não está registrada aqui.
-- Rumble: unidade Dragon capturada não expôs `EV_FF`; não prometa force feedback.
-- Dois controles simultâneos, backends Windows/macOS, Bluetooth do console: não medidos neste
+- Physical Z-Pad (`1a5c:3033`) on a Linux host: VID/PID pair expected from the table, but a full
+  evdev/mapping capture like the Dragon's is not yet recorded here.
+- Rumble: the captured Dragon unit did not expose `EV_FF`; do not promise force feedback.
+- Two simultaneous controllers, Windows/macOS backends, console Bluetooth: not measured in this
   material.
-- `AEEIID_IHIDRawDevice` e acesso raw HID por app no console: não provados.
+- `AEEIID_IHIDRawDevice` and per-app raw HID access on the console: not proven.
 
-## Relacionados
+## Related
 
-- [Plataforma](platform.md) — `IHID`/`IHIDDevice` no modelo BREW.
-- [Ports nativos](native-ports.md) — input de jogo, `EVT_KEY` vs pad e suspend/resume.
-- [Evidência e proveniência](testing-provenance.md) — como registrar capturas e o que é HLE.
-- [Índice de referências](index.md) — catálogo OKF desta pasta.
+- [Platform](platform.md) — `IHID`/`IHIDDevice` in the BREW model.
+- [Native ports](native-ports.md) — game input, `EVT_KEY` vs pad, and suspend/resume.
+- [Evidence and provenance](testing-provenance.md) — how to record captures and what is HLE.
+- [Reference index](index.md) — OKF catalog of this folder.
 
-[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 — IHID/IHIDDevice e periféricos.
-[^hid-devices-cfg]: Configuração original de hid_devices.cfg publicada em tripleoxygen.
-[^capture-measurements]: Capturas locais de evdev/SDL do Dragon (1eaa:0135) e do receptor Boomerang (15a2:0003).
-[^zeebx-emu]: ZeebxTeam/zeebx-emu — implementação de input/HID.
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 — IHID/IHIDDevice and peripherals.
+[^hid-devices-cfg]: Original hid_devices.cfg configuration published on tripleoxygen.
+[^capture-measurements]: Local evdev/SDL captures of the Dragon (1eaa:0135) and the Boomerang receiver (15a2:0003).
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — input/HID implementation.

@@ -1,28 +1,28 @@
-# Referências
+# References
 
-Conceitos OKF v0.3 deste bundle. Cada arquivo tem `type`, `description`, `tags`, `sources` e
-links para os conceitos vizinhos.
+OKF v0.3 concepts of this bundle. Each file has `type`, `description`, `tags`, `sources` and
+links to neighboring concepts.
 
-# Fundamentos
+# Fundamentals
 
-* [Plataforma](platform.md) — Fatos de hardware, modelo de execução BREW, ABI, memória e formatos de arquivo do Zeebo.
-* [Emuladores](emulators.md) — Comparação HLE × LLE, arquitetura do Zeebx, backends de CPU, determinismo e release.
+* [Platform](platform.md) — Zeebo hardware facts, BREW execution model, ABI, memory and file formats.
+* [Emulators](emulators.md) — HLE × LLE comparison, Zeebx architecture, CPU backends, determinism and release.
 
-# Construção e portabilidade
+# Building and porting
 
-* [Toolchain](toolchain-mod.md) — SDKs BREW, receita de compilação/empacotamento `.mod`, `.mif`, ZSDK, elf2mod/cifc e Ghidra.
-* [Ports nativos](native-ports.md) — Método de port de jogos/decomps para `.mod` ARM11: marcos M0/M1, áudio, memória, coroutines e gates.
-* [Áudio, vídeo e assets](audio-video-assets.md) — Codecs e `IMedia`, MIDI, GLES/ATITC, vídeo FMV e otimização de assets para a NAND de 1 GB.
+* [Toolchain](toolchain-mod.md) — BREW SDKs, `.mod`/`.mif` build/packaging recipe, ZSDK, elf2mod/cifc and Ghidra.
+* [Native ports](native-ports.md) — Method for porting games/decomps to ARM11 `.mod`: M0/M1 milestones, audio, memory, coroutines and gates.
+* [Audio, video and assets](audio-video-assets.md) — Codecs and `IMedia`, MIDI/SoundFont/offload, GLES/ATITC, FMV video and asset optimization for the 1 GB NAND.
 
-# Onboarding e manutenção
+# Onboarding and maintenance
 
-* [Cobertura e primeiro dia](coverage-and-start.md) — Mapa do que este bundle cobre, o que ainda falta e comandos iniciais para construir e testar o Zeebx.
+* [Coverage and first day](coverage-and-start.md) — Map of what this bundle covers, what is still missing, and initial commands to build and test Zeebx.
 
-# Entrada e investigação
+# Input and investigation
 
-* [Controles HID](hid-controllers.md) — IHID, `hid_devices.cfg`, VID/PID dos controles oficiais, Dragon/Z-Pad no Linux e Boomerang real.
-* [Engenharia reversa](reverse-engineering.md) — ABI/vtables, ROMFS/XIP da firmware 1.1.2, LLE, Ghidra, comportamento de shell e regras do `zeebo-wiki`.
+* [HID controllers](hid-controllers.md) — IHID, `hid_devices.cfg`, VID/PID of the official controllers, Dragon/Z-Pad on Linux and real Boomerang.
+* [Reverse engineering](reverse-engineering.md) — ABI/vtables, ROMFS/XIP of firmware 1.1.2, LLE, Ghidra, shell behavior and `zeebo-wiki` rules.
 
-# Qualidade e método
+# Quality and method
 
-* [Evidência e proveniência](testing-provenance.md) — Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR.
+* [Evidence and provenance](testing-provenance.md) — Evidence ladder, determinism, licenses/provenance, build environment and Git/PR discipline.

@@ -1,10 +1,10 @@
 ---
 type: Reference
-title: Toolchain — do C/C++ ao .mod e do .mod ao C
-description: "SDKs BREW, receita de compilação/empacotamento .mod, .mif, ZSDK, elf2mod/cifc e Ghidra."
+title: Toolchain — from C/C++ to .mod and from .mod back to C
+description: "BREW SDKs, .mod build/packaging recipe, .mif, ZSDK, elf2mod/cifc and Ghidra."
 tags: [zeebo, brew, toolchain, elf2mod, mif, zsdk, ghidra]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
 sources:
   - id: brew-sdk-toolset
     resource: "scope: BREW 4.0.2 SP19 SDK headers and Toolset 7.10 elf2mod/cifc"
@@ -17,37 +17,37 @@ sources:
     title: "Zeebo platform wiki"
 ---
 
-# Toolchain: do C/C++ ao `.mod`, do `.mod` ao C
+# Toolchain: from C/C++ to `.mod`, from `.mod` back to C
 
-A receita vem do SDK/Toolset[^brew-sdk-toolset]; o comportamento do `zeebx` e as regras de wiki abaixo vêm do repositório[^zeebx-emu] e da wiki[^zeebo-wiki].
+The recipe comes from the SDK/Toolset[^brew-sdk-toolset]; the `zeebx` behavior and the wiki rules below come from the repository[^zeebx-emu] and the wiki[^zeebo-wiki].
 
-## 1. O que existe para compilar
+## 1. What exists for building
 
-O Zeebo usa **BREW 4.0.2** (service pack 19 é a referência usada pelos projetos). Há três
-famílias de SDK/CRT que aparecem na prática:
+The Zeebo uses **BREW 4.0.2** (service pack 19 is the reference used by the projects). Three
+families of SDK/CRT show up in practice:
 
-| Peça | Uso |
+| Piece | Use |
 |---|---|
-| Headers BREW 4.0.2 SP19 | Fonte canônica das vtables/classes; use-os para código de applet |
-| `elf2mod.x` + `elf2mod.exe` (Toolset) | Linker script + empacotador `.mod`; `elf2mod.exe` roda sob Wine |
-| `cifc.exe` (Toolset 7.10) | Compila `.cif` → `.mif` (e descompila `.mif` → `.cif`) |
-| `AEEModGen.c` / `AEEAppGen.c` | Contrato do AEE (`AEEMod_Load`, `IModule`, `AEEApplet`) |
-| `zsdk-src` | PAL C++14 sobre BREW, com CRT próprio (`brew_crt`), scripts e headers; não é o SDK oficial |
-| `zsdk-src/third_party/brew_crt/AEEModGen.c` | Coloca `AEEMod_Load` em `.text.AEEMod_Load`, que o `elf2mod.x` põe no offset 0 |
-| SDK MP/BREW MP | **Evite** em applet do Zeebo: puxa classes que o HLE não tem (ex.: `MemCache1 0x0106e415`) e o módulo morre com `returned 1` |
+| BREW 4.0.2 SP19 headers | Canonical source of vtables/classes; use them for applet code |
+| `elf2mod.x` + `elf2mod.exe` (Toolset) | Linker script + `.mod` packager; `elf2mod.exe` runs under Wine |
+| `cifc.exe` (Toolset 7.10) | Compiles `.cif` → `.mif` (and decompiles `.mif` → `.cif`) |
+| `AEEModGen.c` / `AEEAppGen.c` | AEE contract (`AEEMod_Load`, `IModule`, `AEEApplet`) |
+| `zsdk-src` | C++14 PAL over BREW, with its own CRT (`brew_crt`), scripts and headers; not the official SDK |
+| `zsdk-src/third_party/brew_crt/AEEModGen.c` | Places `AEEMod_Load` in `.text.AEEMod_Load`, which `elf2mod.x` puts at offset 0 |
+| MP SDK/BREW MP | **Avoid** in a Zeebo applet: it pulls in classes the HLE lacks (e.g. `MemCache1 0x0106e415`) and the module dies with `returned 1` |
 
-Regras de ouro:
+Golden rules:
 
-- Use `BREW 4.0.2 SP19` headers; não misture com BREW MP.
-- `elf2mod` exige o **primeiro símbolo de `.text` = `AEEMod_Load`**; o `AEEModGen.c` escolhido
-  decide onde o símbolo cai.
-- O `.mif` precisa de ClassID igual ao `.bid`, mesmo basename do `.mod`, e ficar ao lado dele.
-- Arquivos `.bar`/recursos precisam ser empacotados por ferramenta própria do projeto; não
-  invente um `.bar` à mão sem conferir o formato.
+- Use the `BREW 4.0.2 SP19` headers; do not mix with BREW MP.
+- `elf2mod` requires the **first symbol of `.text` = `AEEMod_Load`**; the chosen `AEEModGen.c`
+  decides where the symbol lands.
+- The `.mif` needs a ClassID equal to the `.bid`, the same basename as the `.mod`, and must sit next to it.
+- `.bar`/resource files must be packed with the project's own tool; do not
+  hand-craft a `.bar` without checking the format.
 
-## 2. Compilar um applet do zero (C, SDK oficial)
+## 2. Building an applet from scratch (C, official SDK)
 
-Receita que o `elf2mod` aceita (ajuste caminhos para o seu checkout):
+Recipe that `elf2mod` accepts (adjust paths to your checkout):
 
 ```bash
 arm-none-eabi-gcc -c -Os -fno-builtin -ffreestanding -nostdinc -fno-common \
@@ -62,170 +62,170 @@ arm-none-eabi-ld --emit-relocs -T ../toolset/bin/elf2mod/src/gnu/elf2mod.x \
 WINEDEBUG=-all wine ../toolset/bin/elf2mod.exe -output app.mod app.elf
 ```
 
-Checklist do ELF antes de empacotar:
+ELF checklist before packaging:
 
-- `arm-none-eabi-nm app.elf | grep AEEMod_Load` e o offset no `.mod` (`+0x40` ou `+0x200`
-  conforme o tipo de módulo);
-- `arm-none-eabi-objdump -d app.elf` — nenhuma instrução VFP/coprocessador 10/11 se você
-  compilou soft-float;
-- `-fPIC` **não** (GOT é rejeitada pelo `elf2mod`);
-- sem libc/newlib no link final de applet pequeno: shims de `memcpy/memset/memcmp/strlen/strcmp`
-  e `__errno` se `libm` precisar; gcc gera `memcpy` para cópia de struct;
-- se usar C++, compile com `-fno-exceptions -fno-rtti -fno-threadsafe-statics
-  -fno-use-cxa-atexit` e forneça `operator new/delete`, `__cxa_*` e o que o runtime pedir.
+- `arm-none-eabi-nm app.elf | grep AEEMod_Load` and the offset in the `.mod` (`+0x40` or `+0x200`
+  depending on the module type);
+- `arm-none-eabi-objdump -d app.elf` — no VFP/coprocessor 10/11 instructions if you
+  compiled soft-float;
+- **no** `-fPIC` (GOT is rejected by `elf2mod`);
+- no libc/newlib in the final link of a small applet: shims for `memcpy/memset/memcmp/strlen/strcmp`
+  and `__errno` if `libm` needs it; gcc emits `memcpy` for struct copies;
+- if using C++, compile with `-fno-exceptions -fno-rtti -fno-threadsafe-statics
+  -fno-use-cxa-atexit` and provide `operator new/delete`, `__cxa_*` and whatever the runtime asks for.
 
-### `.mif`: formato mínimo e resource-table
+### `.mif`: minimal format and resource table
 
-- **Mínimo** (60 bytes, applet só): header de `0x20` bytes (magic `0x0011` em +0, offset da
-  tabela em +0x10, contagem de seções em +0x14), tabela de bounds e records; applet de 20 B
-  `(clsid, 0, app_id(1000), 0, flags)`. Não carrega privilégios nem dependências.
-- **Com privilégios/dependências** (`.cif` → `cifc.exe`): use bloco **top-level**
-  `Dependencies { 0x0101414E }` para `AEECLSID_CARD0_ACCESS`; `deps = { ... }` dentro de
-  `Applet` é ignorado pelo `cifc` 7.10 (compile e descompile para conferir se o byte aparece).
-- **Resource-table** usada por homebrew testado em hardware (ex.: projeto Zeebo Backup):
-  título `(type 1, id 20)` UTF-16, ícones `(6, 21)` 64×64 e `(6, 23)` 16×16, módulo
-  `(0x5000, 0)` com 40 bytes `pack('<6I4H2I', 0x1002, 0,0,0,0,0, privileges, 0, 1, deps_count, 0,0)`
-  e `privileges = 0xFFFF`, applet `(0x5000, 2)` 20 bytes `(clsid, 0, 20, 0, 0)`, dependência
-  `(0x5000, 3)` = `0x0101414E` + zero final. Pasta/mif/mod com o mesmo stem 8.3-safe; `.sig`
-  vazio funciona em testes de homebrew, mas não é assinatura oficial. Isto é receita
-  **validada em hardware por terceiros**; confira o seu caso (não é garantia universal).
-- `zeebx` acha o ClassID pelo `.mif` irmão; se o `.mif` faltar ou o `.bid` divergir, o erro é
-  imediato.
+- **Minimal** (60 bytes, applet only): `0x20`-byte header (magic `0x0011` at +0, table offset
+  at +0x10, section count at +0x14), bounds table and records; 20 B applet
+  `(clsid, 0, app_id(1000), 0, flags)`. Carries no privileges or dependencies.
+- **With privileges/dependencies** (`.cif` → `cifc.exe`): use a **top-level**
+  `Dependencies { 0x0101414E }` block for `AEECLSID_CARD0_ACCESS`; `deps = { ... }` inside
+  `Applet` is ignored by `cifc` 7.10 (compile and decompile to check that the byte appears).
+- **Resource table** used by hardware-tested homebrew (e.g. the Zeebo Backup project):
+  title `(type 1, id 20)` UTF-16, icons `(6, 21)` 64×64 and `(6, 23)` 16×16, module
+  `(0x5000, 0)` with 40 bytes `pack('<6I4H2I', 0x1002, 0,0,0,0,0, privileges, 0, 1, deps_count, 0,0)`
+  and `privileges = 0xFFFF`, applet `(0x5000, 2)` 20 bytes `(clsid, 0, 20, 0, 0)`, dependency
+  `(0x5000, 3)` = `0x0101414E` + trailing zero. Folder/mif/mod with the same 8.3-safe stem; an empty `.sig`
+  works in homebrew tests, but it is not an official signature. This is a recipe
+  **validated on hardware by third parties**; check your own case (not a universal guarantee).
+- `zeebx` finds the ClassID from the sibling `.mif`; if the `.mif` is missing or the `.bid` differs, the error is
+  immediate.
 
-## 3. ZSDK (PAL C++14) e builds fora do Windows
+## 3. ZSDK (C++14 PAL) and non-Windows builds
 
-ZSDK é uma biblioteca de plataforma C++14 (`-fno-exceptions -fno-rtti`, orçamento de 32 MB),
-com headers públicos sem tipos BREW/GL. Pontos que já custaram tempo:
+ZSDK is a C++14 platform library (`-fno-exceptions -fno-rtti`, 32 MB budget),
+with public headers free of BREW/GL types. Points that have already cost time:
 
-1. Configure num diretório de build **fora do repo** (scratch), com
-   `-DBREW_SDK_ROOT=<scratch>/brew-sdk` e toolchain `arm-none-eabi`.
-2. O post-build do CMake roda `tools/elf2mod/elf2mod.exe` diretamente e falha com
-   `Permission denied` no Linux. A library e o `.elf` ainda linkam; rode à parte:
+1. Configure in a build directory **outside the repo** (scratch), with
+   `-DBREW_SDK_ROOT=<scratch>/brew-sdk` and the `arm-none-eabi` toolchain.
+2. The CMake post-build runs `tools/elf2mod/elf2mod.exe` directly and fails with
+   `Permission denied` on Linux. The library and the `.elf` still link; run separately:
    `WINEDEBUG=-all WINEPREFIX=<scratch>/wp wine tools/elf2mod/elf2mod.exe -output X.mod X.elf`
-   e o mesmo para `cifc.exe -mif X.mif X.cif`. Só trate o `FAILED` como real se não for esse
-   passo de empacotamento.
-3. Mudou `tools/elf2mod/elf2mod.x`? Apague os `.elf` antes do ninja: o link não rastreia o
+   and likewise for `cifc.exe -mif X.mif X.cif`. Only treat the `FAILED` as real if it is not that
+   packaging step.
+3. Changed `tools/elf2mod/elf2mod.x`? Delete the `.elf` files before ninja: the link does not track the
    script.
-4. Headers `AEEHIDButtons.h`/`AEEHIDThumbsticks.h` não estão em todo SDK; shims provisórios
-   compilam, mas **não provam** IDs de botão. Peça os headers reais antes de afirmar mapeamento.
-5. `AEERSA.h` inclui `..\\..\\inc\\X.h` com barras invertidas literais; copie os headers com
-   esse nome literal se necessário.
-6. C linkado com newlib puxa `.ARM.exidx`, que faz o `elf2mod` falhar com “Symbol not in
-   PT_LOAD segment”; o linker script descarta `.ARM.exidx` e libs C pedem
+4. Headers `AEEHIDButtons.h`/`AEEHIDThumbsticks.h` are not in every SDK; provisional shims
+   compile, but **do not prove** button IDs. Ask for the real headers before claiming a mapping.
+5. `AEERSA.h` includes `..\\..\\inc\\X.h` with literal backslashes; copy the headers with
+   that literal name if needed.
+6. C linked with newlib pulls in `.ARM.exidx`, which makes `elf2mod` fail with "Symbol not in
+   PT_LOAD segment"; the linker script discards `.ARM.exidx` and C libs need
    `-fno-unwind-tables -fno-asynchronous-unwind-tables`.
-7. **Ordem de construtores**: o `AEEModGen.c` do `third_party/brew_crt` roda `__init_array`
-   no topo de `AEEMod_Load`, **antes** de `g_pvtAEEStdLibEntry` ser setado; construtor que
-   chama `MALLOC` pula para PC 0. Setar `g_pvtAEEStdLibEntry = (AEEHelpers*)ph` antes do loop
-   resolve.
-8. `inc/` com symlinks quebra quando o SDK é copiado para outra máquina (headers resolvem via
-   `../../inc`): use `rsync -rL` para brew40/shadow40/inc/sdk40; não copie o SDK MP de 500 MB.
-9. Link com newlib/libstdc++: `--specs=<newlib>/nosys.specs`, `-L<newlib dir>`; defina
-   `__dso_handle` hidden, `_init`, `_fini` e `_open/_read/_lseek/_fstat/_write` sobre IFileMgr
-   se usar stdio.
-10. `zeebx` mapeia o diretório do módulo como FS do app, mas rejeita symlinks; use hard link
-    para arquivos grandes. PC de falha do `zeebx` mapeia para ELF como `pc - 0x10200`; `pc`/`lr`
-    podem ser início de bloco — confirme com bissecção por contagem de chamadas
-    (`-finstrument-functions` + ring buffer + stop counter) em vez de confiar num endereço.
+7. **Constructor order**: `AEEModGen.c` from `third_party/brew_crt` runs `__init_array`
+   at the top of `AEEMod_Load`, **before** `g_pvtAEEStdLibEntry` is set; a constructor that
+   calls `MALLOC` jumps to PC 0. Setting `g_pvtAEEStdLibEntry = (AEEHelpers*)ph` before the loop
+   fixes it.
+8. `inc/` with symlinks breaks when the SDK is copied to another machine (headers resolve via
+   `../../inc`): use `rsync -rL` for brew40/shadow40/inc/sdk40; do not copy the 500 MB MP SDK.
+9. Linking with newlib/libstdc++: `--specs=<newlib>/nosys.specs`, `-L<newlib dir>`; define
+   `__dso_handle` hidden, `_init`, `_fini` and `_open/_read/_lseek/_fstat/_write` over IFileMgr
+   if using stdio.
+10. `zeebx` maps the module directory as the app FS, but rejects symlinks; use a hard link
+    for large files. A `zeebx` fault PC maps to ELF as `pc - 0x10200`; `pc`/`lr`
+    may be a block start — confirm with call-count bisection
+    (`-finstrument-functions` + ring buffer + stop counter) instead of trusting an address.
 
-Para o build C++ grande (recomp), veja também `native-ports.md` — `-ffp-contract=off`, trick do
-`INT32`, libm e `tree.o` de libstdc++ nano são detalhes que mudam o resultado.
+For the large C++ build (recomp), see also `native-ports.md` — `-ffp-contract=off`, the
+`INT32` trick, libm and libstdc++ nano's `tree.o` are details that change the outcome.
 
-## 4. ZSDK: Lua e convenções de API
+## 4. ZSDK: Lua and API conventions
 
-Fatos do ZSDK que evitam retrabalho (C++14, sem exceções/RTTI, orçamento de 32 MB):
+ZSDK facts that avoid rework (C++14, no exceptions/RTTI, 32 MB budget):
 
-- **Lua embutido** (`zsdk::script::LuaVM`, `third_party/lua` = Lua 5.4.7 MIT) é compilado com
-  `LUA_32BITS`: inteiros são 32 bits e estouram em silêncio — use LCGs pequenos, não constantes
-  estilo `1103515245`. `print` precisa ser roteado ao Logger: stdout da newlib no Zeebo cai no
-  stub de abort do CRT e trava o app. Sandbox só com `base/table/string/math/utf8/coroutine`;
-  `dofile`/`loadfile` removidos; `require` só lê `script:/` pelo Vfs, valida nomes e cacheia no
+- **Embedded Lua** (`zsdk::script::LuaVM`, `third_party/lua` = Lua 5.4.7 MIT) is compiled with
+  `LUA_32BITS`: integers are 32-bit and overflow silently — use small LCGs, not constants
+  like `1103515245`. `print` must be routed to the Logger: newlib's stdout on the Zeebo falls into the
+  CRT's abort stub and hangs the app. Sandbox has only `base/table/string/math/utf8/coroutine`;
+  `dofile`/`loadfile` removed; `require` only reads `script:/` through the Vfs, validates names and caches in the
   registry.
-- **Paridade de bindings**: `python3 tools/check_bindings.py` exige que cada subsistema em
-  `include/zsdk/<x>` tenha header C ABI, bridge e binding Lua, e que cada função C declarada
-  esteja ligada no Lua. Ao expor API nova, adicione nas três camadas ou isente explicitamente
-  no tool e diga no PR.
-- **Convenções já decididas**: `fs::Vfs` com prefixos `home: udata: script: sd:`, rejeita `..`
-  em caminhos montados e repassa prefixo não montado ao nativo; save assíncrono sem threads
-  (`BeginSaveSlot` copia ≤4096 B, `PumpAsync` escreve por orçamento de frame, header/magic por
-  último para save interrompido falhar na validação); Logger com no máximo 4 sinks +
-  `FileLogSink` limitado por tamanho (desgaste da NAND); `graphics::Frame` RAII para clear/2D/
+- **Binding parity**: `python3 tools/check_bindings.py` requires that each subsystem in
+  `include/zsdk/<x>` has a C ABI header, a bridge and a Lua binding, and that each declared C function
+  is bound in Lua. When exposing a new API, add it in all three layers or explicitly exempt it
+  in the tool and say so in the PR.
+- **Conventions already decided**: `fs::Vfs` with prefixes `home: udata: script: sd:`, rejects `..`
+  in mounted paths and passes an unmounted prefix through to native; asynchronous save without threads
+  (`BeginSaveSlot` copies ≤4096 B, `PumpAsync` writes per frame budget, header/magic written
+  last so an interrupted save fails validation); Logger with at most 4 sinks +
+  size-limited `FileLogSink` (NAND wear); `graphics::Frame` RAII for clear/2D/
   SwapBuffers.
-- **Armadilhas de API**: não nomeie método público `GetFreeSpace` (é macro no `windows.h` e
-  quebra o build PC; use `GetFreeBytes`). `IFILEMGR_Rename` falha se o destino existe: remova
-  antes e mantenha o `.tmp` como cópia de recuperação. Todo app Zeebo deve tratar detecção de
-  gamepad e suspend/resume: `IAppDelegate` tem `OnGamepadConnected/Disconnected`; Home (toque
-  curto) é `AVK_CLR` e deve mapear para o mesmo botão lógico do HID; o helper oficial marca
-  Start e cliques de stick como indisponíveis (Start chega só como `AVK_SELECT`).
-- **Estudo de engines**: headers de libdragon/libogc/KallistiOS/ps2sdk/pspsdk são inspiração de
-  design; não copie código (licenças). Liste o que foi lido e o que não foi.
+- **API pitfalls**: do not name a public method `GetFreeSpace` (it is a macro in `windows.h` and
+  breaks the PC build; use `GetFreeBytes`). `IFILEMGR_Rename` fails if the destination exists: remove it
+  first and keep the `.tmp` as a recovery copy. Every Zeebo app must handle gamepad detection and
+  suspend/resume: `IAppDelegate` has `OnGamepadConnected/Disconnected`; Home (short
+  press) is `AVK_CLR` and must map to the same logical button as the HID; the official helper marks
+  Start and stick clicks as unavailable (Start arrives only as `AVK_SELECT`).
+- **Engine study**: headers of libdragon/libogc/KallistiOS/ps2sdk/pspsdk are design inspiration;
+  do not copy code (licenses). List what was read and what was not.
 
-## 5. Reverter um `.mod`: Ghidra headless
+## 5. Reversing a `.mod`: headless Ghidra
 
-- Ferramenta: `analyzeHeadless` (Ghidra 12.1 + JDK 21 nos projetos atuais). Em máquina de
-  pouca RAM: `MAXMEM=2G` (recomendado rodar em scope com limite de memória/CPU, ex.:
+- Tool: `analyzeHeadless` (Ghidra 12.1 + JDK 21 in current projects). On a low-RAM machine:
+  `MAXMEM=2G` (recommended to run in a scope with memory/CPU limits, e.g.
   `systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=1G -p CPUQuota=200% nice -n 10`);
-  import+export de um módulo de 590 KB custa ~4 min e ~800 MB.
-- Import raw: `-loader BinaryLoader -loader-baseAddr 0x10000 -processor ARM:LE:32:v6`.
-  **Base 0x10000** (entry `AEEMod_Load` em `0x10040`); confirme com duas provas: entradas de
-  função documentadas caem em inícios reais e um padrão de instrução conhecido aparece no
-  endereço esperado. **Não** force função em endereço não provado.
-- Exporte C com script Ghidra (`DecompInterface.decompileFunction` em loop para um `.c`).
-  Re-analise alvos com `-process <nome> -noanalysis -postScript`; import completo só quando
-  necessário.
-- **Mapear funções sem símbolos**: o binário tem strings de assert/log com nomes de `.c`
-  originais (`Shop_Form.c`, `DLQueueDB.c`, etc.). Extraia strings com endereço (base + offset),
-  resolva labels `s_..._<addr>` no C decompilado e agrupe cada função pelo `.c` mais citado;
-  ~38% de cobertura direta, propague o resto pelo grafo de chamadas.
-- O mix ARM/Thumb gera warnings de construtor; ~99% das funções decompilam.
-- Endereços de runtime: `VA_ghidra` importada em `0x10000` corresponde a
-  `mod_base + (VA_ghidra - 0x10000)`; endereços citados na documentação do zeebx são endereços
-  de memória (não file offset).
-- Para o **motor de análise** de uma função, leia `references/reverse-engineering.md`; para
-  compilar de volta, use a receita acima e teste em boot limpo.
+  import+export of a 590 KB module costs ~4 min and ~800 MB.
+- Raw import: `-loader BinaryLoader -loader-baseAddr 0x10000 -processor ARM:LE:32:v6`.
+  **Base 0x10000** (entry `AEEMod_Load` at `0x10040`); confirm with two proofs: documented
+  function entries land on real starts and a known instruction pattern appears at the
+  expected address. Do **not** force a function at an unproven address.
+- Export C with a Ghidra script (`DecompInterface.decompileFunction` in a loop to a `.c`).
+  Re-analyze targets with `-process <name> -noanalysis -postScript`; full import only when
+  necessary.
+- **Mapping functions without symbols**: the binary has assert/log strings with original `.c`
+  names (`Shop_Form.c`, `DLQueueDB.c`, etc.). Extract strings with address (base + offset),
+  resolve `s_..._<addr>` labels in the decompiled C and group each function by the most-cited `.c`;
+  ~38% direct coverage, propagate the rest through the call graph.
+- The ARM/Thumb mix produces constructor warnings; ~99% of functions decompile.
+- Runtime addresses: `VA_ghidra` imported at `0x10000` corresponds to
+  `mod_base + (VA_ghidra - 0x10000)`; addresses cited in the zeebx documentation are memory
+  addresses (not file offsets).
+- For the **analysis engine** of a function, read `references/reverse-engineering.md`; to
+  compile back, use the recipe above and test on a clean boot.
 
-## 6. Onde testar
+## 6. Where to test
 
-- `zeebx run X.mod --seconds=3 --trace` lista classes desconhecidas e é o primeiro smoke.
-  Ele **não passa pela `Session`**; hooks/patches de sessão precisam de `zeebx session`.
+- `zeebx run X.mod --seconds=3 --trace` lists unknown classes and is the first smoke test.
+  It **does not go through `Session`**; session hooks/patches need `zeebx session`.
 - `zeebx session pkg.zip --seconds=N --keys=ms:b1:900,... --shots=ms,... --dump=out.bmp
-  --serial=log --no-end-of-life` quando disponível; veja flags atuais no `--help` do checkout.
-- `--keys` dirige o **pad** (IHID), não `EVT_KEY`; para `EVT_KEY` use `--key-names` com os nomes
-  do `Key::by_name` (`select`, `right`, `clr`, `confirma`). O `start` do pad chega como
-  `AVK_ZB_CONFIRM 0xe064`, não `AVK_SELECT`.
-- `--dump-gl=DIR` / `--dump=f.bmp` / `--shots` gravam saída visual; inspecione com agente de
-  visão e/ou compare hashes. Capturas longas (centenas de segundos virtuais) vão em background
-  e os arquivos são lidos depois.
-- O log de jogo/DBGPRINTF e o serial são a fonte para contagens (arquivos abertos, áudio, SQL).
-  Não conclua estado de um quadro só; tire dois frames e confira HUD/texto.
+  --serial=log --no-end-of-life` when available; see current flags in the checkout's `--help`.
+- `--keys` drives the **pad** (IHID), not `EVT_KEY`; for `EVT_KEY` use `--key-names` with the names
+  from `Key::by_name` (`select`, `right`, `clr`, `confirma`). The pad's `start` arrives as
+  `AVK_ZB_CONFIRM 0xe064`, not `AVK_SELECT`.
+- `--dump-gl=DIR` / `--dump=f.bmp` / `--shots` record visual output; inspect with a vision
+  agent and/or compare hashes. Long captures (hundreds of virtual seconds) go in the background
+  and the files are read afterwards.
+- The game log/DBGPRINTF and the serial are the source for counts (opened files, audio, SQL).
+  Do not conclude state from a single frame; take two frames and check HUD/text.
 
-## 7. Erros comuns e diagnóstico
+## 7. Common errors and diagnosis
 
-| Sintoma | Causa provável |
+| Symptom | Likely cause |
 |---|---|
-| `no .mif next to the module says which applet to create` | `.mif` ausente/fora do par ou ClassID divergente |
-| `returned 1` ao carregar applet | headers BREW MP em vez de 4.0.2 / `AEEModGen.c` stock / `AEEMod_Load` fora do início |
-| `Symbol not in PT_LOAD segment` | `.ARM.exidx` não descartado, libstdc++/newlib puxando seção extra |
-| `Permission denied` no build ZSDK | post-build chamou `elf2mod.exe` sem Wine; rode o empacotamento à parte |
-| Trap em PC baixo/zero após load | construtor global rodou antes de `g_pvtAEEStdLibEntry` |
-| Trap `pc` informado pelo zeebx não bate com ELF | `pc - 0x10200`; `pc` pode ser início de bloco; bisseccione chamadas |
-| Jogo abre mas sem input | teclado não alimenta IHID; use `--keys`/pad; confira `GetConnectedDevices` |
-| Save antigo mascara mudança | `.zbxstate` restaurou `mem.module` antigo; teste em boot limpo |
+| `no .mif next to the module says which applet to create` | `.mif` missing/not paired or ClassID mismatch |
+| `returned 1` when loading an applet | BREW MP headers instead of 4.0.2 / stock `AEEModGen.c` / `AEEMod_Load` not at the start |
+| `Symbol not in PT_LOAD segment` | `.ARM.exidx` not discarded, libstdc++/newlib pulling in an extra section |
+| `Permission denied` in the ZSDK build | post-build called `elf2mod.exe` without Wine; run the packaging separately |
+| Trap at low/zero PC after load | global constructor ran before `g_pvtAEEStdLibEntry` |
+| Trap `pc` reported by zeebx doesn't match ELF | `pc - 0x10200`; `pc` may be a block start; bisect calls |
+| Game opens but no input | keyboard doesn't feed IHID; use `--keys`/pad; check `GetConnectedDevices` |
+| Old save masks a change | `.zbxstate` restored an old `mem.module`; test on a clean boot |
 
-## 8. Proveniência
+## 8. Provenance
 
-Os comandos e flags acima vêm de experiência medida em projetos abertos (Zeebx, ZSDK, ports
-SA1/SA2/RSDK/Daytona, Z-Wheel). Não copie o código-fonte desses projetos para outro com licença
-incompatível; adapte o procedimento e mantenha o crédito nas notas do seu repo. Onde a receita
-depende de uma versão específica de SDK/ferramenta, registre a versão usada no build.
+The commands and flags above come from measured experience in open projects (Zeebx, ZSDK, SA1/SA2/RSDK/Daytona
+ports, Z-Wheel). Do not copy the source code of those projects into another with an incompatible
+license; adapt the procedure and keep the credit in your repo's notes. Where the recipe
+depends on a specific SDK/tool version, record the version used in the build.
 
-## Relacionados
+## Related
 
-- [Plataforma](platform.md) — formato `.mod`/`.mif`, ABI e memória.
-- [Emuladores](emulators.md) — como testar o resultado e configurar o Zeebx.
-- [Ports nativos](native-ports.md) — o que provar antes/depois de linkar um jogo.
-- [Engenharia reversa](reverse-engineering.md) — leitura do binário e vtables.
-- [Índice de referências](index.md) — catálogo OKF desta pasta.
+- [Platform](platform.md) — `.mod`/`.mif` format, ABI and memory.
+- [Emulators](emulators.md) — how to test the result and configure Zeebx.
+- [Native ports](native-ports.md) — what to prove before/after linking a game.
+- [Reverse engineering](reverse-engineering.md) — reading the binary and vtables.
+- [Reference index](index.md) — OKF catalog of this folder.
 
-[^brew-sdk-toolset]: BREW 4.0.2 SP19 (headers) e Toolset 7.10 (elf2mod/cifc).
-[^zeebx-emu]: ZeebxTeam/zeebx-emu — CLI, loader e loader de módulos.
-[^zeebo-wiki]: requeijaum/zeebo-wiki — fatos de plataforma.
+[^brew-sdk-toolset]: BREW 4.0.2 SP19 (headers) and Toolset 7.10 (elf2mod/cifc).
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — CLI, loader and module loader.
+[^zeebo-wiki]: requeijaum/zeebo-wiki — platform facts.

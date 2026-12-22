@@ -1,48 +1,53 @@
-# Proveniência e avisos
+# Provenance and notices
 
-Este repositório contém texto, comandos e ferramentas originais. Ele **não redistribui**
-o SDK do Zeebo/BREW, a firmware, ROMs, binários OEM, imagens ou assets de jogos de terceiros.
+This repository contains original text, commands and tools. It **does not redistribute**
+the Zeebo/BREW SDK, firmware, ROMs, OEM binaries, or third-party game images or assets.
 
-## SDK e documentação proprietários
+## Proprietary SDK and documentation
 
-As referências de plataforma vêm em grande parte do **SDK do Zeebo / BREW 4.0.2** (headers,
-API Reference OEM, Zeebo Developer Guide 0.97, Toolset com `elf2mod`/`cifc`) e de material
-técnico proprietário da Zeebo/Qualcomm/TecToy. Eles foram usados como **referência de estudo**
-para nomes de API, ABI, formatos, limites e comportamento observado. Nenhum arquivo, header
-ou trecho substancial desses materiais é incluído neste repositório.
+The platform references come largely from the **Zeebo / BREW 4.0.2 SDK** (headers, OEM API
+Reference, Zeebo Developer Guide 0.97, Toolset with `elf2mod`/`cifc`) and from proprietary
+technical material from Zeebo/Qualcomm/TecToy. They were used as a **study reference** for
+API names, ABI, formats, limits and observed behavior. No file, header or substantial excerpt
+of these materials is included in this repository.
 
-“Zeebo”, “BREW”, “Qualcomm”, “TecToy” e nomes correlatos pertencem aos seus respectivos donos;
-a menção aqui é nominativa/descritiva. A licença MIT deste repositório **não se estende** a
-material proprietário de terceiros: quem for usar o SDK ou reimplementar as APIs deve obter os
-materiais originais sob seus próprios termos. Isto não é parecer jurídico; em dúvida, consulte
-os termos do SDK/ferramenta.
+“Zeebo”, “BREW”, “Qualcomm”, “TecToy” and related names belong to their respective owners;
+the mention here is nominative/descriptive. This repository's documentation license
+(CC-BY-4.0) and script license (MIT) **do not extend** to proprietary third-party material:
+anyone who uses the SDK or reimplements the APIs must obtain the original materials under
+their own terms. This is not legal advice; when in doubt, consult the terms of the SDK/tool.
 
-## Projetos open source estudados
+## Open source projects studied
 
-Os fatos e receitas também foram destilados de projetos abertos citados em `sources`, entre
-eles:
+The facts and recipes were also distilled from open projects cited in `sources`, among them:
 
 - **Zeebx / zeebx-core** — GPL-2.0-or-later;
-- **Zeebulator** — GPLv3 (base de marcelotanisho);
+- **Zeebulator** — GPLv3 (marcelotanisho's base);
 - **Zeemu** — GPL-3.0;
 - **curupira** — MIT;
-- **ZSDK** — sem arquivo de licença no checkout estudado;
-- **Infuse** — fechado, usado apenas como oráculo comportamental black-box.
+- **ZSDK** — no license file in the studied checkout;
+- **Infuse** — closed, used only as a black-box behavioral oracle.
 
-Nenhum código-fonte desses projetos foi copiado para este repositório; o que há é resumo de
-comportamento, API, formato e medições próprias, com a origem registrada nos campos `sources`.
-Se algum trecho de código de terceiro for incorporado no futuro, ele deve manter a licença e
-os avisos originais, e só entrar se isso for compatível com a licença e o uso pretendidos.
-Comandos e flags aqui são receitas técnicas; confira os termos das ferramentas que você usa.
+No source code from these projects was copied into this repository; what is here is a summary
+of behavior, API, format and our own measurements, with the origin recorded in the `sources`
+fields. If any third-party code is incorporated in the future, it must keep the original
+license and notices, and may only enter if that is compatible with the intended license and
+use. Commands and flags here are technical recipes; check the terms of the tools you use.
 
-## Licença deste repositório
+## License of this repository
 
-A licença [MIT](LICENSE) cobre apenas o texto, a organização e os scripts originais deste
-repositório. Ela não concede direitos sobre SDK, firmware, marcas ou bens de terceiros, nem
-implica endosso da Zeebo/TecToy/Qualcomm ou dos autores dos projetos open source citados.
+- **Documentation content** (`SKILL.md`, `README.md`, `AGENTS.md`, `NOTICE.md`,
+  `CONTRIBUTING.md`, `CLAUDE.md`, `index.md`, `log.md`, and `references/`) is licensed under
+  **CC-BY-4.0** — see [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt).
+- **Original scripts, tests, and automation** (`scripts/`, `tests/`, `.github/workflows/`)
+  are licensed under **MIT** — see [LICENSE](LICENSE).
 
-## Medições próprias
+These licenses cover only this repository's original material. They grant no rights over the
+SDK, firmware, trademarks, or third-party property, and do not imply endorsement by
+Zeebo/TecToy/Qualcomm or by the authors of the cited open-source projects.
 
-Capturas de dispositivos físicos, medições de memória/áudio/frames e observações de execução
-foram feitas localmente e são citadas como escopo (`scope:`) quando não há URL pública. Elas
-não incluem dados pessoais, chaves ou dumps proprietários.
+## Own measurements
+
+Captures from physical devices, memory/audio/frame measurements and execution observations
+were made locally and are cited as scope (`scope:`) when there is no public URL. They do not
+include personal data, keys or proprietary dumps.

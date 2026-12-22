@@ -1,10 +1,10 @@
 ---
 type: Playbook
-title: Evidência, testes, licenças e fluxo de trabalho
-description: "Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR."
+title: Evidence, testing, licenses and workflow
+description: "Evidence ladder, determinism, licenses/provenance, build environment and Git/PR discipline."
 tags: [zeebo, testing, evidence, licenses, provenance, workflow]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"
@@ -20,162 +20,162 @@ sources:
     title: "Project measurements"
 ---
 
-# Evidência, testes, licenças e fluxo de trabalho
+# Evidence, testing, licenses and workflow
 
-A escada de evidência combina o guia[^zeebo-developer-guide], regras/docs do Zeebx[^zeebx-emu], notas da wiki[^zeebo-wiki] e medições do projeto[^project-measurements].
+The evidence ladder combines the guide[^zeebo-developer-guide], Zeebx rules/docs[^zeebx-emu], wiki notes[^zeebo-wiki] and project measurements[^project-measurements].
 
-## 1. A regra da casa: afirmação vem com medida
+## 1. The house rule: every claim comes with a measurement
 
-Neste domínio é fácil escrever uma frase plausível e ela virar “fato” no próximo handoff. O
-padrão é: toda afirmação relevante aponta para um instrumento, um arquivo, um log ou um hash.
-Sem isso, escreva explicitamente **não medido / hipótese**.
+In this domain it is easy to write a plausible sentence and see it become "fact" in the next handoff. The
+standard is: every relevant claim points to an instrument, a file, a log or a hash.
+Without that, explicitly write **not measured / hypothesis**.
 
-Escada de evidência (do mais fraco ao mais forte para cada tipo de afirmação):
+Evidence ladder (from weakest to strongest for each kind of claim):
 
-| Afirmação | Evidência fraca | Evidência boa |
+| Claim | Weak evidence | Good evidence |
 |---|---|---|
-| Compila/empacota | `exit 0` | binário gerado, ELF sem VFP, `.mod` com `AEEMod_Load` no offset esperado, ClassID no `.mif` confere |
-| Carrega/roda | “abriu” | log de `EVT_APP_START`, contagens, sem trap; segundo boot limpo |
-| Renderiza | screenshot único | dois frames em momentos diferentes, HUD/texto esperado, hash/contact sheet, log correlacionado |
-| Input | “respondeu” | botão nomeado correto no log + efeito visível; para pad, IHID/HLE separado do teclado |
-| Áudio | `Play` retornou 0 | WAV capturado, duração/energia/forma de onda comparadas com referência no host; loop verificado |
-| Memória | soma no papel | `sizeof` no ABI alvo + log de pico/heap + execução sob carga real |
-| Performance | “parece mais rápido” | tempo de parede + nº de quadros/instruções + mesma saída (hash) antes/depois |
-| Hardware | “funciona no zeebx” | teste no console físico, com versão do build e do pacote; declarar HLE se não passou por hardware |
+| Builds/packages | `exit 0` | binary produced, ELF without VFP, `.mod` with `AEEMod_Load` at the expected offset, ClassID in the `.mif` matches |
+| Loads/runs | "it opened" | `EVT_APP_START` log, counts, no trap; clean second boot |
+| Renders | single screenshot | two frames at different moments, expected HUD/text, hash/contact sheet, correlated log |
+| Input | "it responded" | correct named button in the log + visible effect; for pad, IHID/HLE separate from keyboard |
+| Audio | `Play` returned 0 | WAV captured, duration/energy/waveform compared with a host reference; loop verified |
+| Memory | sum on paper | `sizeof` on the target ABI + peak/heap log + run under real load |
+| Performance | "feels faster" | wall time + number of frames/instructions + same output (hash) before/after |
+| Hardware | "works on zeebx" | test on the physical console, with build and package version; declare HLE if it did not go through hardware |
 
-Regras derivadas:
+Derived rules:
 
-- **HLE ≠ hardware.** Resultado em zeebx é “em zeebx” até prova em console; limitações de
-  heap/QDSP/GPU/IHID/NAND não são exercitadas pelo HLE do mesmo jeito.
-- **Um caminho não exercitado não foi verificado.** Hash igual entre builds pode significar que
-  a cena não executou o código; force a condição (debug/título, checkpoint) e confirme no log.
-- **Cuidado com instrumento**: tempo de chamada de API no emulador pode incluir só o corpo e não
-  o custo de halt/reentrada do JIT; tempo em `gl*` mede submissão/espera da CPU, não GPU;
-  `GL_RENDERER` e extensão anunciada não provam o SoC nem performance.
-- **Não extrapole folga**: 32 MiB de heap com módulo dentro é o limite documentado; se um jogo
-  mediu outra folga, não conclua que outro título tem a mesma. Heap de outros emuladores (ex.:
-  64 MB) não é o do Zeebo.
-- **Log não é prova de ordem/estado**: linhas iguais podem ser colapsadas `(Nx)`; ponha número
-  de sequência quando a ordem importar; contadores em potência de 2 para não estourar a quota.
-- **Hipótese rejeitada também é resultado**: registre o que foi testado e descartado (ex.: o
-  manifesto `.zeebx-pacote` não explica o determinismo; não invente causa sem instrumento).
+- **HLE ≠ hardware.** A result in zeebx is "in zeebx" until proven on a console; heap/QDSP/GPU/IHID/NAND
+  limitations are not exercised by the HLE in the same way.
+- **An unexercised path has not been verified.** Equal hashes between builds can mean that
+  the scene did not execute the code; force the condition (debug/title, checkpoint) and confirm in the log.
+- **Beware of the instrument**: API call time in the emulator may include only the body and not
+  the JIT halt/re-entry cost; time in `gl*` measures CPU submission/wait, not GPU;
+  `GL_RENDERER` and an advertised extension prove neither the SoC nor performance.
+- **Don't extrapolate headroom**: 32 MiB of heap with the module inside is the documented limit; if one game
+  measured a different headroom, don't conclude another title has the same. Heap of other emulators (e.g.
+  64 MB) is not the Zeebo's.
+- **A log is not proof of order/state**: identical lines may be collapsed `(Nx)`; add a sequence
+  number when order matters; counters in powers of 2 so as not to blow the quota.
+- **A rejected hypothesis is also a result**: record what was tested and discarded (e.g. the
+  `.zeebx-pacote` manifest does not explain the determinism; don't invent a cause without an instrument).
 
-## 2. Determinismo e cache
+## 2. Determinism and cache
 
-- O quadro do Zeebx é reproduzível bit a bit **com o mesmo estado do cache de extração**.
-  Mesma ROM com cache quente = mesmo número de instruções; cache recém-extraído pode deslocar
-  `CreateInstance` e heap (medido: 760.815 vs 760.921 instruções, 64 bytes de heap). Aqueça o
-  cache antes de comparar.
-- Compare checkpoints abaixo do plateau headless; acima dele o guest ocioso varia naturalmente.
-- Save state `.zbxstate` guarda o `mem.module` inteiro; validar código novo com state antigo é
-  testar o código antigo. Boot limpo sempre.
-- Ao comparar builds, fixe: binário, flags de build, áudio ligado/desligado (ex.: o mesmo
-  `check.sh` pode terminar com áudio OFF se `AUDIO=1` não estiver no ambiente), título/debug e
-  aquecimento de cache.
+- The Zeebx frame is bit-for-bit reproducible **with the same extraction cache state**.
+  Same ROM with a warm cache = same instruction count; a freshly extracted cache can shift
+  `CreateInstance` and heap (measured: 760,815 vs 760,921 instructions, 64 bytes of heap). Warm the
+  cache before comparing.
+- Compare checkpoints below the headless plateau; above it the idle guest naturally varies.
+- A `.zbxstate` save state stores the whole `mem.module`; validating new code with an old state is
+  testing the old code. Always boot clean.
+- When comparing builds, pin: binary, build flags, audio on/off (e.g. the same
+  `check.sh` may end up with audio OFF if `AUDIO=1` is not in the environment), title/debug and
+  cache warm-up.
 
-## 3. Tipos de teste que valem a pena
+## 3. Kinds of tests worth having
 
-- **Unitário no host** para lógica pura (parser, cache de páginas, decodificador, tabela de
-  offsets); rápido, pega regressão lógica.
-- **M0/M1 no emulador** (ver `native-ports.md`): applet mínimo, sonda de arquivos, sonda de
-  áudio; separa empacotamento/plataforma do jogo.
-- **Diff/replay determinístico**: capturar frame/estado em dois builds, comparar hash/bytes;
-  `--dump-gl`, `--shots`, `--dump`, dumps de áudio e logs. Contact sheet com PIL + visão para
-  avaliar visualmente; brilho médio antes para achar preto/flicker.
-- **Teste de contagem/quota**: verificar quantos arquivos foram abertos, quantas classes
-  desconhecidas apareceram, se todos os `.ovl` linkaram, se há indefinidos/duplicados; gates
-  devem falhar de verdade (induzir falha e ver o gate cair).
-- **Verificação de integridade de artefato**: `sha256sum`, `readelf`/`objdump`/`nm`, tamanhos,
-  contagem de arquivos, hash antes/depois de instalar pacote.
-- **Teste de hardware** para o que alega hardware: versão do build no log, procedimento
-  reproduzível, o que não foi testado listado.
+- **Host unit tests** for pure logic (parser, page cache, decoder, offset table);
+  fast, catches logic regressions.
+- **M0/M1 in the emulator** (see `native-ports.md`): minimal applet, file probe, audio
+  probe; separates packaging/platform from the game.
+- **Deterministic diff/replay**: capture frame/state on two builds, compare hash/bytes;
+  `--dump-gl`, `--shots`, `--dump`, audio dumps and logs. Contact sheet with PIL + vision to
+  assess visually; check average brightness first to find black/flicker.
+- **Count/quota test**: check how many files were opened, how many unknown classes
+  appeared, whether all `.ovl` linked, whether there are undefined/duplicates; gates
+  must really fail (induce a failure and watch the gate fall).
+- **Artifact integrity check**: `sha256sum`, `readelf`/`objdump`/`nm`, sizes,
+  file counts, hash before/after installing a package.
+- **Hardware test** for whatever claims hardware: build version in the log, reproducible
+  procedure, list what was not tested.
 
-## 4. Ambiente de build e recursos
+## 4. Build environment and resources
 
-- Máquina de desenvolvimento pode ter `/` e `/tmp` quase cheios (tmpfs) e RAM curta. Builds
-  pesados e dumps vão em disco de trabalho designado, nunca em `/`/`/tmp`.
-- Em build Rust pesado use `CARGO_BUILD_JOBS=1`; confira `free -m` antes; evite dois builds
-  grandes em paralelo; não mate processo com `SIGKILL` — prefira `TERM`/`CONT` e espere.
-  Processos de background de sessão podem morrer no restart do gateway; para trabalho
-  durável use serviço/gerenciador do host.
-- Cuidado com `CARGO_TARGET_DIR` compartilhado entre worktrees (ver `emulators.md`): pode
-  rodar o binário do outro checkout e te enganar.
-- Build/deploy em outro host: registre o caminho/artefato e puxe logs; não presuma que um
-  subagente que disse “enviado com sucesso” realmente entregou — verifique o arquivo/URL/ID.
-- Operações destrutivas (apagar build, substituir pacote instalado, matar processo do usuário)
-  precisam de autorização explícita; preserve cópia/hash do que vai mexer.
+- A development machine may have `/` and `/tmp` nearly full (tmpfs) and little RAM. Heavy builds
+  and dumps go on a designated work disk, never on `/`/`/tmp`.
+- For heavy Rust builds use `CARGO_BUILD_JOBS=1`; check `free -m` first; avoid two large builds
+  in parallel; don't kill a process with `SIGKILL` — prefer `TERM`/`CONT` and wait.
+  Session background processes may die on gateway restart; for durable work use a
+  host service/manager.
+- Beware of a `CARGO_TARGET_DIR` shared across worktrees (see `emulators.md`): it may
+  run the other checkout's binary and mislead you.
+- Build/deploy on another host: record the path/artifact and pull logs; don't assume a
+  subagent that said "sent successfully" really delivered — verify the file/URL/ID.
+- Destructive operations (deleting a build, replacing an installed package, killing a user process)
+  need explicit authorization; keep a copy/hash of whatever you will touch.
 
-## 5. Licenças e proveniência
+## 5. Licenses and provenance
 
-| Projeto | Licença | Regra prática |
+| Project | License | Practical rule |
 |---|---|---|
-| **Zeebx / zeebx-core** | GPL-2.0-or-later | Pode ler para entender comportamento; PR segue regras do repo (GPL-2.0-or-later, sem GPL-2.0-only) |
-| **Zeebulator** (fork/base) | GPLv3 (base de marcelotanisho) | Código GPLv3; cuidado ao misturar com GPLv2-only |
-| **Zeemu** | GPL-3.0 | Idem |
-| **curupira** | MIT | Estudar, **nunca copiar** para projeto GPL/outro |
-| **ZSDK** | sem arquivo de licença | Ler estrutura de `zeebo_input.cpp` etc.; não copiar sem autorização |
-| **Infuse** | fechado | Só oráculo black-box; não redistribuir |
-| **Jogos/ROMs/firmware/assets OEM** | proprietário | Não commitar, não publicar; clean-room |
+| **Zeebx / zeebx-core** | GPL-2.0-or-later | May be read to understand behavior; PRs follow the repo's rules (GPL-2.0-or-later, no GPL-2.0-only) |
+| **Zeebulator** (fork/base) | GPLv3 (marcelotanisho's base) | GPLv3 code; be careful when mixing with GPLv2-only |
+| **Zeemu** | GPL-3.0 | Same |
+| **curupira** | MIT | Study, **never copy** into a GPL/other project |
+| **ZSDK** | no license file | Read the structure of `zeebo_input.cpp` etc.; don't copy without authorization |
+| **Infuse** | closed | Black-box oracle only; do not redistribute |
+| **Games/ROMs/firmware/OEM assets** | proprietary | Do not commit, do not publish; clean-room |
 
-Regras:
+Rules:
 
-- Fatos técnicos e formatos podem ser reimplementados a partir de observação/API; **código**
-  não se copia entre licenças incompatíveis.
-- Texto/config de terceiros (tabelas de controle, cfgs, listas) também tem licença; não assuma
-  “é dado, é livre”. Mantenha `SOURCES.md`/notas de origem e não redistribua arquivos brutos
-  sem verificar termos.
-- Em repo GPL, verifique se uma dependência nova é compatível e se o THIRD-PARTY-NOTICES acompanha
-  o lock; em PR de emulador, não inclua código GPL-2.0-only se o binário resultante é GPLv3.
-- Nada de chaves, tokens, senhas, dados pessoais, IPs internos ou caminhos de máquina em repo
-  público. Antes de push, varra o diff (strings/segredos). Se um segredo vazou, não tente
-  “resolver” reescrevendo histórico sem aprovação do dono.
+- Technical facts and formats can be reimplemented from observation/API; **code**
+  is not copied across incompatible licenses.
+- Third-party text/config (control tables, cfgs, lists) is also licensed; don't assume
+  "it's data, it's free". Keep `SOURCES.md`/provenance notes and don't redistribute raw files
+  without checking the terms.
+- In a GPL repo, check that a new dependency is compatible and that THIRD-PARTY-NOTICES tracks
+  the lock; in an emulator PR, don't include GPL-2.0-only code if the resulting binary is GPLv3.
+- No keys, tokens, passwords, personal data, internal IPs or machine paths in a public
+  repo. Before pushing, scan the diff (strings/secrets). If a secret leaked, don't try to
+  "fix" it by rewriting history without the owner's approval.
 
-## 6. Git, commits e PRs
+## 6. Git, commits and PRs
 
-- Trabalhe em branch/worktree própria; não altere o checkout principal de outro trabalho.
-  `git worktree remove` antes de `add` ao mover entre sistemas de arquivos.
-- Confira `git status --short`, `git diff --stat`, `git diff --check` antes de commit. Não
-  commite build, dumps, logs, saves, `.env` ou artefatos grandes.
-- Mensagem de commit no Zeebx: **frase declarativa em português**, sem prefixo conventional no
-  histórico recente; o corpo explica o porquê, não repete o diff. Em outros repos, siga o estilo
-  local.
-- PR: corpo com Summary, Verification (comandos e número de testes **reais**, separando novos de
-  re-executados) e “Not measured / follow-ups”. Revise o corpo contra o diff/base atual antes
-  de pedir revisão; não copie frases de PR antigo sem conferir.
-- `gh pr edit --body-file` pode falhar silenciosamente em repositórios com Projects classic;
-  use a API REST (`gh api --method PATCH repos/O/R/pulls/N -F body=@arquivo`) e confirme o
-  tamanho/campo relido.
-- CI só por `workflow_dispatch` não é falha; diga “sem checks” em vez de inventar. Se um
-  workflow só roda na tag (APK Android, core ARM), avise que falta disparar antes da tag.
-- Em revisão: status honesto (o que passou, o que falhou pré-existente, o que não foi
-  medido). Não abuse de PRs abertos sem revisão; espere ou pergunte antes de empilhar mais um.
-- Auditoria de PR: compare `commits`, `files`, `mergeable/mergeStateStatus`, `reviews` e
-  comentários com o estado real do git; um PR MERGEABLE/CLEAN não substitui revisão humana.
+- Work on your own branch/worktree; don't alter another task's main checkout.
+  `git worktree remove` before `add` when moving between filesystems.
+- Check `git status --short`, `git diff --stat`, `git diff --check` before committing. Don't
+  commit builds, dumps, logs, saves, `.env` or large artifacts.
+- Commit message in Zeebx: **a declarative sentence in Portuguese**, no conventional prefix in the
+  recent history; the body explains why, not repeating the diff. In other repos, follow the
+  local style.
+- PR: body with Summary, Verification (commands and **real** test counts, separating new from
+  re-run) and "Not measured / follow-ups". Review the body against the current diff/base before
+  requesting review; don't copy sentences from an old PR without checking.
+- `gh pr edit --body-file` can fail silently in repositories with classic Projects;
+  use the REST API (`gh api --method PATCH repos/O/R/pulls/N -F body=@arquivo`) and confirm the
+  size/field re-read.
+- CI only via `workflow_dispatch` is not a failure; say "no checks" instead of inventing. If a
+  workflow only runs on the tag (Android APK, ARM core), warn that it still needs to be triggered before the tag.
+- In review: honest status (what passed, what failed pre-existing, what was not
+  measured). Don't pile on open PRs without review; wait or ask before stacking another one.
+- PR audit: compare `commits`, `files`, `mergeable/mergeStateStatus`, `reviews` and
+  comments against the real git state; a MERGEABLE/CLEAN PR is no substitute for human review.
 
-## 7. Segurança e postura
+## 7. Safety and posture
 
-- Pergunta melhor que palpite: se não dá para saber (ex.: se um controle reporta hat como
-  tecla ou eixo, se uma licença permite redistribuir cfg), diga qual instrumento/fonte
-  resolveria em vez de escolher o caminho mais provável.
-- Prefira a opção de maior ambição/escopo quando o usuário pedir o máximo, mas mantenha
-  incrementalismo apenas onde ele reduz risco real; não ofereça “conservador” por reflexo.
-- Trabalhe em paralelo quando as tarefas são independentes (ex.: subagentes para pesquisa),
-  mas trate resultado de subagente como auto-relato: confira o artefato/arquivo/URL antes de
-  dizer que existe.
-- Não interrompa trabalho do usuário sem autorização; ao pausar build/processo, verifique que
-  não ficaram `cargo`/`rustc`/`cc1` órfãos se o pedido foi parar.
-- O que não se mediu continua marcado como não medido — inclusive nesta skill. Atualize-a
-  quando aprender algo novo.
+- A question beats a guess: if it can't be known (e.g. whether a controller reports a hat as
+  key or axis, whether a license allows redistributing a cfg), say which instrument/source
+  would resolve it instead of choosing the most likely path.
+- Prefer the option of greatest ambition/scope when the user asks for the maximum, but keep
+  incrementalism only where it reduces real risk; don't offer "conservative" by reflex.
+- Work in parallel when tasks are independent (e.g. subagents for research),
+  but treat subagent results as self-reports: check the artifact/file/URL before
+  saying it exists.
+- Don't interrupt the user's work without authorization; when pausing a build/process, verify that no
+  orphaned `cargo`/`rustc`/`cc1` remain if the request was to stop.
+- What wasn't measured stays marked as not measured — including in this skill. Update it
+  when you learn something new.
 
-## Relacionados
+## Related
 
-- [Plataforma](platform.md) — limites de hardware e plataforma que viram critério de teste.
-- [Emuladores](emulators.md) — determinismo, cache e save state no Zeebx.
-- [Ports nativos](native-ports.md) — M0/M1, áudio e gates de port.
-- [Áudio, vídeo e assets](audio-video-assets.md) — como provar som/vídeo e otimizar assets.
-- [Índice de referências](index.md) — catálogo OKF desta pasta.
+- [Platform](platform.md) — hardware and platform limits that become test criteria.
+- [Emulators](emulators.md) — determinism, cache and save state in Zeebx.
+- [Native ports](native-ports.md) — M0/M1, audio and port gates.
+- [Audio, video and assets](audio-video-assets.md) — how to prove sound/video and optimize assets.
+- [Reference index](index.md) — OKF catalog of this folder.
 
 [^zeebo-developer-guide]: Zeebo Developer Guide 0.97.
-[^zeebx-emu]: ZeebxTeam/zeebx-emu — build, testes, docs/AGENTS.md.
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — build, tests, docs/AGENTS.md.
 [^zeebo-wiki]: requeijaum/zeebo-wiki.
-[^project-measurements]: Logs de medição e notas de incidentes dos projetos (2026).
+[^project-measurements]: Measurement logs and incident notes from the projects (2026).

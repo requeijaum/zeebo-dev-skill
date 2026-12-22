@@ -1,52 +1,53 @@
-# Contribuindo
+# Contributing
 
-Obrigado por contribuir com o Zeebo Dev Skill. Este repositório é ao mesmo tempo uma skill de
-agente (Claude Code, Hermes, Codex) e um bundle OKF v0.3; leia `SKILL.md` para executar uma
-tarefa e `AGENTS.md` para entender o schema e as operações do wiki.
+Thank you for contributing to the Zeebo Dev Skill. This repository is both an agent skill
+(Claude Code, Hermes, Codex) and an OKF v0.3 bundle; read `SKILL.md` to execute a task and
+`AGENTS.md` to understand the wiki's schema and operations.
 
-## Antes de editar
+## Before editing
 
-1. Leia `AGENTS.md` (regras de escrita, write gates, operações de ingest/query/lint) e
-   `index.md` (mapa dos conceitos).
-2. Instale as dependências do lint: Python 3 + PyYAML (`python3 -m pip install pyyaml`).
-3. Não inclua ROMs, firmware, dumps, binários OEM, imagens, headers/trechos do SDK
-   proprietário, tokens, senhas, dados pessoais ou caminhos de máquina. Leia `NOTICE.md`.
-4. Não copie código de projetos com licença incompatível; para fatos, resuma e registre a
-   fonte em `sources`, com footnote quando for uma afirmação específica.
+1. Read `AGENTS.md` (writing rules, write gates, ingest/query/lint operations) and
+   `index.md` (concept map).
+2. Install the lint dependencies: Python 3 + PyYAML (`python3 -m pip install pyyaml`).
+3. Do not include ROMs, firmware, dumps, OEM binaries, images, proprietary SDK
+   headers/excerpts, tokens, passwords, personal data or machine paths. Read `NOTICE.md`.
+4. Do not copy code from projects with an incompatible license; for facts, summarize and
+   record the source in `sources`, with a footnote when it is a specific claim.
 
-## Fluxo de uma contribuição
+## Contribution flow
 
-1. Atualize o conceito afetado de forma cirúrgica; preserve o que não entende.
-2. Se o tema merecer página própria, crie `references/<slug>.md` com frontmatter OKF completo
-   (`type`, `title`, `description`, `tags`, `status`, `generated`, `sources`), links
-   relacionados e fontes.
-3. Atualize `index.md`, `references/index.md` e `log.md` (data mais recente primeiro).
-4. Atualize `generated.at` se o conteúdo mudou de sentido; não preencha `verified` sem uma
-   revisão humana real (`human:<id>`).
-5. Rode os gates:
+1. Update the affected concept surgically; preserve what you don't understand.
+2. If the topic deserves its own page, create `references/<slug>.md` with complete OKF
+   frontmatter (`type`, `title`, `description`, `tags`, `status`, `generated`, `sources`),
+   related links and sources.
+3. Update `index.md`, `references/index.md` and `log.md` (most recent date first).
+4. Update `generated.at` if the content changed meaning; do not fill in `verified` without a
+   real human review (`human:<id>`).
+5. Run the gates:
 
 ```bash
 python3 scripts/okf_lint.py
-# validador oficial OKF v0.3 (requer clonar open-knowledge-format/open-knowledge-format):
-python3 /caminho/para/open-knowledge-format/skills/okf-generate/scripts/validate.py .
+# official OKF v0.3 validator (requires cloning open-knowledge-format/open-knowledge-format):
+python3 /path/to/open-knowledge-format/skills/okf-generate/scripts/validate.py .
 git diff --check
 ```
 
-6. Abra um PR explicando o que mudou, a fonte e o que não foi medido. O CI roda o lint do
-   perfil do bundle e o validador oficial; warnings W120 para `README.md`, `AGENTS.md`,
-   `CLAUDE.md`, `SKILL.md` e `NOTICE.md` são esperados (são documentação, não conceitos OKF).
+6. By contributing documentation you agree to license it under **CC-BY-4.0**; code, scripts,
+   and tests remain **MIT**. See `NOTICE.md`. Open a PR explaining what changed, the source,
+   and what was not measured. CI runs the bundle-profile lint and the official validator;
+   W120 warnings for `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `NOTICE.md`, and
+   `CONTRIBUTING.md` are expected (they are documentation, not OKF concepts).
 
-## Dúvidas de escopo
+## Scope questions
 
-- O repo mistura conhecimento geral de Zeebo/BREW com exemplos dos nossos ports e do Zeebx.
-  Ao adicionar receita específica de um checkout, diga o projeto e o caminho exatos; não
-  faça o leitor supor que aquele arquivo existe neste repositório.
-- Se um fato é medição local, sem URL pública, use `resource: "scope: ..."` em `sources` e
-  explique na footnote como reproduzir.
-- Discussões de licença/proveniência devem passar por uma pessoa responsável; veja
-  `NOTICE.md`.
+- The repo mixes general Zeebo/BREW knowledge with examples from our ports and from Zeebx.
+  When adding a recipe specific to a checkout, state the exact project and path; do not make
+  the reader assume that file exists in this repository.
+- If a fact is a local measurement, with no public URL, use `resource: "scope: ..."` in
+  `sources` and explain in the footnote how to reproduce it.
+- License/provenance discussions must go through a responsible person; see `NOTICE.md`.
 
-## Código de conduta
+## Code of conduct
 
-Seja direto e respeitoso. Prefira evidência a opinião e “não medido” a uma afirmação
-arredondada. Não divulgue dados de terceiros sem permissão.
+Be direct and respectful. Prefer evidence to opinion, and “not measured” to a rounded-off
+claim. Do not disclose third-party data without permission.

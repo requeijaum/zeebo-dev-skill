@@ -21,6 +21,7 @@ except ImportError:  # pragma: no cover - environment guard
 ROOT = Path(__file__).resolve().parent.parent
 RESERVED = {"index.md", "log.md"}
 NON_CONCEPTS = {"SKILL.md", "README.md", "AGENTS.md", "CLAUDE.md", "NOTICE.md", "CONTRIBUTING.md"}
+ALLOWED_LICENSES = {"MIT", "CC-BY-4.0", "CC-BY-SA-4.0", "GPL-2.0-or-later", "GPL-3.0-or-later", "Apache-2.0"}
 TIMESTAMP_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2}))?$"
 )
@@ -108,7 +109,7 @@ def check_bundle_root() -> None:
     for key in ("title", "description", "license"):
         if not fm.get(key):
             warn("index.md", f"bundle metadata lacks {key}")
-    if fm.get("license") and fm["license"] != "MIT":
+    if fm.get("license") and fm["license"] not in ALLOWED_LICENSES:
         warn("index.md", f"unexpected license value: {fm['license']!r}")
 
 

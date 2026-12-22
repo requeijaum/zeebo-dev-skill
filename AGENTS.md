@@ -1,143 +1,148 @@
-# AGENTS.md — manutenção do bundle Zeebo Dev Skill
+# AGENTS.md — maintaining the Zeebo Dev Skill bundle
 
-Este arquivo é o **schema** do wiki no sentido LLM-wiki: diz a um agente como o conhecimento é
-organizado e como ingest, query e lint devem funcionar. Ele também convive com o padrão de
-skill do Hermes Agent (`SKILL.md`). Leia `SKILL.md` antes de executar uma tarefa; leia este
-arquivo antes de editar o conhecimento.
+This file is the wiki **schema** in the LLM-wiki sense: it tells an agent how knowledge is
+organized and how ingest, query and lint must work. It also coexists with the Hermes Agent
+skill standard (`SKILL.md`). Read `SKILL.md` before executing a task; read this file before
+editing the knowledge.
 
-## Camadas
+## Layers
 
-- **Fontes imutáveis**: os documentos originais vivem fora deste repositório — checkouts dos
-  projetos (`zeebx-emu`, `zeebx-core`, `zeebo-lle`, `zeebo-wiki`, ports, ZSDK), dumps de
-  firmware/medições e documentação pública. Não edite uma fonte para “corrigir” o wiki; a fonte
-  é a verdade e o wiki é o resumo compilado.
-- **Wiki compilado**: os conceitos em `references/*.md` (mais `SKILL.md`, que é a skill de
-  entrada e não é um conceito OKF). Cada conceito tem frontmatter YAML e um corpo Markdown.
-- **Navegação**: `index.md` (raiz) e `references/index.md` são os catálogos de divulgação
-  progressiva; `log.md` é o histórico cronológico; `README.md` explica instalação;
-  `scripts/okf_lint.py` é o gate estrutural.
-- **Sem `raw/` local**: as fontes são externas e citadas em `sources`. Se um dia forem
-  adicionadas cópias brutas, coloque-as em `raw/` e trate-as como imutáveis; nunca as edite.
+- **Immutable sources**: the original documents live outside this repository — project
+  checkouts (`zeebx-emu`, `zeebx-core`, `zeebo-lle`, `zeebo-wiki`, ports, ZSDK), firmware
+  dumps/measurements and public documentation. Do not edit a source to “fix” the wiki; the
+  source is the truth and the wiki is the compiled summary.
+- **Compiled wiki**: the concepts in `references/*.md` (plus `SKILL.md`, which is the entry
+  skill and is not an OKF concept). Each concept has YAML frontmatter and a Markdown body.
+- **Navigation**: `index.md` (root) and `references/index.md` are the progressive-disclosure
+  catalogs; `log.md` is the chronological history; `README.md` explains installation;
+  `scripts/okf_lint.py` is the structural gate.
+- **No local `raw/`**: sources are external and cited in `sources`. If raw copies are ever
+  added, put them in `raw/` and treat them as immutable; never edit them.
 
-## Metadados dos conceitos (OKF v0.3 + perfil deste bundle)
+## Concept metadata (OKF v0.3 + this bundle's profile)
 
-Obrigatório em todo conceito:
+Required on every concept:
 
 ```yaml
-type: Reference          # ou Playbook; string livre, sem registro central
-title: Título curto
-description: Uma frase sobre o que o conceito responde.
+type: Reference          # or Playbook; free string, no central registry
+title: Short title
+description: One sentence about what the concept answers.
 tags: [zeebo, brew, ...]
-status: stable           # draft | stable | deprecated (neste repo: draft até revisão humana)
+status: stable           # draft | stable | deprecated (in this repo: draft until human review)
 generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
-  - id: fonte-externa
-    resource: https://...   # URL absoluta, path no bundle ou descritor de escopo
-    title: Rótulo humano
+  - id: external-source
+    resource: https://...   # absolute URL, path in the bundle or scope descriptor
+    title: Human-readable label
 ```
 
-Campos opcionais e regras:
+Optional fields and rules:
 
-- `sources`: cada entrada precisa de `resource`; `id` é obrigatório na prática quando o corpo
-  cita a fonte. Para atribuir uma afirmação específica, use footnote Markdown com o rótulo
-  igual ao `id` (`...[^fonte-externa]` + `[^fonte-externa]: Título`). Se citar um `id`, ele
-  deve existir em `sources`.
-- `generated.at` muda em edição significativa de conteúdo; não em correção de formatação.
-- `verified`: só o **ser humano** que revisou deve gravar
-  `verified: { by: "human:<id-do-revisor>", at: "..." }` (ou lista). Agente não declara revisão
-  humana. Sem `verified`, o conceito fica no tier unverified — e isso é honesto.
-- `status`: use `draft` para rascunho ainda não revisado, `stable` para conhecimento pronto
-  para consumo, `deprecated` + `superseded_by` ao aposentar/mover um conceito (mantenha o
-  arquivo antigo como stub).
-- `stale_after`: só use quando houver uma data de revisão real; não invente TTL.
-- `type`: mantenha o vocabulário pequeno deste bundle (`Reference`, `Playbook`; use
-  `Attested Computation` só se houver computação executável com atester).
+- `sources`: each entry needs `resource`; `id` is effectively required when the body cites the
+  source. To attribute a specific claim, use a Markdown footnote whose label equals the `id`
+  (`...[^external-source]` + `[^external-source]: Title`). If you cite an `id`, it must exist in
+  `sources`.
+- `generated.at` changes on a significant content edit; not on a formatting fix.
+- `verified`: only the **human** who reviewed should write
+  `verified: { by: "human:<reviewer-id>", at: "..." }` (or a list). An agent does not declare
+  human review. Without `verified`, the concept stays in the unverified tier — and that is
+  honest.
+- `status`: use `draft` for a draft not yet reviewed, `stable` for knowledge ready for
+  consumption, `deprecated` + `superseded_by` when retiring/moving a concept (keep the old
+  file as a stub).
+- `stale_after`: only use it when there is a real review date; do not invent a TTL.
+- `type`: keep this bundle's vocabulary small (`Reference`, `Playbook`; use
+  `Attested Computation` only if there is executable computation with an attester).
 
-## Links e arquivos reservados
+## Links and reserved files
 
-- Links entre conceitos são Markdown relativo (`[Toolchain](toolchain-mod.md)`) ou a partir da
-  raiz do bundle (`[/references/platform.md](/references/platform.md)`). Links externos podem
-  ser URL absoluta. Não use wikilinks `[[...]]` no bundle (não é OKF).
-- `index.md` e `log.md` são reservados em qualquer diretório; nunca use esses nomes para um
-  conceito. `index.md` de subpasta não leva frontmatter; o da raiz leva apenas metadados do
-  bundle (`okf_version`, `title`, `description`, `license`, chaves de extensão).
-- `SKILL.md`, `README.md`, `AGENTS.md` e `CLAUDE.md` não têm `type` e não são conceitos OKF —
-  o consumidor deve ignorá-los como conceito, mas eles continuam válidos no repositório.
-- Conteúdo em `.md` que não seja conceito, quando não tem frontmatter, é aceito e ignorado;
-  mesmo assim o lint deste repo valida links dele para pegar link quebrado.
+- Links between concepts are relative Markdown (`[Toolchain](toolchain-mod.md)`) or from the
+  bundle root (`[/references/platform.md](/references/platform.md)`). External links may be
+  absolute URLs. Do not use `[[...]]` wikilinks in the bundle (not OKF).
+- `index.md` and `log.md` are reserved in any directory; never use these names for a concept.
+  A subfolder `index.md` carries no frontmatter; the root one carries only bundle metadata
+  (`okf_version`, `title`, `description`, `license`, extension keys).
+- `SKILL.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `NOTICE.md`, and `CONTRIBUTING.md` are
+  documentation, not OKF concepts (they have no `type`); the consumer should ignore them as
+  concepts, but they remain valid in the repository.
+- `.md` content that is not a concept, when it has no frontmatter, is accepted and ignored;
+  even so, this repo's lint validates its links to catch broken links.
 
-## Operações
+## Operations
 
-### Ingest (adicionar/compilar conhecimento)
+### Ingest (add/compile knowledge)
 
-1. Leia a fonte nova e identifique quais conceitos de `references/` são afetados; um facto
-   novo pode tocar vários (ex.: um achado de HID toca `hid-controllers.md` e
+1. Read the new source and identify which `references/` concepts are affected; one new fact
+   may touch several (e.g. a HID finding touches `hid-controllers.md` and
    `native-ports.md`).
-2. Atualize os conceitos afetados de forma cirúrgica; adicione o `id`/`resource` da fonte em
-   `sources` e use footnote para a afirmação específica. Se a fonte contradiz uma afirmação
-   existente, **não apague em silêncio**: registre a contradição e a evidência (ou marque o
-   trecho como não resolvido) até que uma fonte primária ou o dono humano decida.
-3. Se o conhecimento novo merece página própria (assunto que não cabe em um conceito
-   existente), crie `references/<slug>.md` com o frontmatter completo, adicione links nos
-   conceitos relacionados e registre a página nos dois `index.md`.
-4. Atualize `log.md` com uma entrada na data (mais recente primeiro): `* **Ingest**: ...` ou
-   `* **Update**: ...`. Rode `python3 scripts/okf_lint.py`.
-5. Se um arquivo for renomeado, mantenha um stub `status: deprecated` no caminho antigo com
-   `superseded_by`, para não quebrar links. Não reescreva história sem autorização.
+2. Update the affected concepts surgically; add the source's `id`/`resource` to `sources` and
+   use a footnote for the specific claim. If the source contradicts an existing claim, **do
+   not delete silently**: record the contradiction and the evidence (or mark the passage as
+   unresolved) until a primary source or the human owner decides.
+3. If the new knowledge deserves its own page (a subject that does not fit an existing
+   concept), create `references/<slug>.md` with complete frontmatter, add links in related
+   concepts, and register the page in both `index.md` files.
+4. Update `log.md` with an entry at the date (most recent first): `* **Ingest**: ...` or
+   `* **Update**: ...`. Run `python3 scripts/okf_lint.py`.
+5. If a file is renamed, keep a `status: deprecated` stub at the old path with
+   `superseded_by`, so links don't break. Do not rewrite history without authorization.
 
-### Query (responder usando o wiki)
+### Query (answer using the wiki)
 
-1. Leia `index.md` / `references/index.md` antes de abrir documentos; escolha o conceito pelo
-   `description` e abra só os relevantes.
-2. Responda com links para os conceitos e, quando a pergunta exigir estado atual (branch,
-   testes, números), verifique o checkout do projeto alvo — não responda de memória.
-3. Se a resposta produzir uma síntese durável que não está no wiki, proponha/adicione um novo
-   conceito ou seção com fonte e log; não deixe conhecimento só no chat.
+1. Read `index.md` / `references/index.md` before opening documents; choose the concept by its
+   `description` and open only the relevant ones.
+2. Answer with links to the concepts and, when the question requires current state (branch,
+   tests, numbers), check the target project's checkout — do not answer from memory.
+3. If the answer produces a durable synthesis that is not in the wiki, propose/add a new
+   concept or section with a source and a log entry; do not leave knowledge only in the chat.
 
-### Lint (auditoria periódica)
+### Lint (periodic audit)
 
-1. Rode `python3 scripts/okf_lint.py` (ou `python3 -m pip install pyyaml` se o ambiente não
-   tiver PyYAML). Ele valida frontmatter, `type`, campos de proveniência, links relativos,
-   índices, log e o frontmatter da skill.
-2. Faça a revisão semântica: existem afirmações contraditórias? conceitos sem fonte? páginas
-   órfãs ou não linkadas? afirmações “estável” que na verdade são “não medido”? datas de
-   verificação antigas depois de uma edição?
-3. Corrija com commits pequenos; registre o lint no `log.md` se ele mudou conteúdo.
+1. Run `python3 scripts/okf_lint.py` (or `python3 -m pip install pyyaml` if the environment
+   lacks PyYAML). It validates frontmatter, `type`, provenance fields, relative links,
+   indexes, the log and the skill frontmatter.
+2. Do the semantic review: are there contradictory claims? concepts without a source? orphan
+   or unlinked pages? “stable” claims that are actually “not measured”? verification dates
+   older than an edit?
+3. Fix with small commits; record the lint in `log.md` if it changed content.
 
-## Regras de escrita e segurança
+## Writing and safety rules
 
-- Idioma: pt-BR, termos técnicos em inglês quando forem o nome real. Frases diretas; uma
-  afirmação vem com medida/fonte ou marcada como hipótese/não medido.
-- Preserve o estilo “porquê, não só o quê”; não transforme o wiki em marketing.
+- Language: English, keeping Portuguese names and identifiers when they are the real identifier.
+  Direct sentences; a claim comes with a measurement/source or is marked as hypothesis/not
+  measured. The companion platform wiki is [zeebo-wiki](https://github.com/requeijaum/zeebo-wiki):
+  cite it where the firmware/platform evidence lives.
+- Keep the “why, not just what” style; do not turn the wiki into marketing.
 - **Write gates**:
-  - não commite ROMs, firmware, dumps, executáveis OEM, imagens de jogos, headers/trechos do
-    SDK proprietário, tokens, senhas, chaves, IPs internos ou caminhos pessoais de máquina;
-  - não copie código entre licenças incompatíveis; ao adicionar fato novo, prefira resumo e
-    link à fonte em vez de colar blocos longos de terceiros;
-  - mudança destrutiva (apagar conceito, renomear, mudar `status` para `deprecated`, alterar
-    licença) exige pedido explícito ou revisão humana;
-  - `verified` por `human:` só depois de leitura humana real.
-- Não altere `SKILL.md` de forma que quebre o padrão Hermes: `description` ≤60 caracteres, uma
-  frase terminada em ponto, `name` minúsculo com hífens; mantenha as seções
-  `When to Use`/`Prerequisites`/`How to Run`/`Quick Reference`/`Procedure`/`Pitfalls`/
-  `Verification`. Mantenha `SKILL.md` abaixo de 500 linhas; detalhe vai para `references/`.
-- O repositório é público (MIT). Trate cada commit como publicável.
+  - do not commit ROMs, firmware, dumps, OEM executables, game images, proprietary SDK
+    headers/excerpts, tokens, passwords, keys, internal IPs or personal machine paths;
+  - do not copy code between incompatible licenses; when adding a new fact, prefer a summary
+    and a link to the source over pasting long third-party blocks;
+  - a destructive change (deleting a concept, renaming, changing `status` to `deprecated`,
+    changing the license) requires an explicit request or human review;
+  - `verified` by `human:` only after real human reading.
+- Do not change `SKILL.md` in a way that breaks the Hermes standard: `description` ≤60
+  characters, one sentence ending in a period, lowercase `name` with hyphens; keep the
+  sections `When to Use`/`Prerequisites`/`How to Run`/`Quick Reference`/`Procedure`/`Pitfalls`/
+  `Verification`. Keep `SKILL.md` under 500 lines; detail goes to `references/`.
+- The repository is public: **documentation is CC-BY-4.0** and **scripts/tests/automation are
+  MIT**. Treat every commit as publishable and check the license/provenance rules in
+  `NOTICE.md`.
 
-## Verificação antes de encerrar uma edição
+## Verification before finishing an edit
 
 ```bash
 python3 scripts/okf_lint.py
 python3 -m unittest discover -s tests -v
-# validador oficial OKF v0.3 (requer clonar open-knowledge-format/open-knowledge-format):
-python3 /caminho/para/open-knowledge-format/skills/okf-generate/scripts/validate.py .
+# official OKF v0.3 validator (requires cloning open-knowledge-format/open-knowledge-format):
+python3 /path/to/open-knowledge-format/skills/okf-generate/scripts/validate.py .
 git diff --check
 git status --short
 ```
 
-O lint do repo é um **perfil** (mais estrito em campos e mais fraco que o oficial em algumas
-regras); o CI roda os dois. W120 para arquivos de documentação/skill (`README.md`, `AGENTS.md`,
-`CLAUDE.md`, `SKILL.md`, `NOTICE.md`, `CONTRIBUTING.md`) é esperado. O lint deve sair com
-`0 errors` (warnings são revisáveis). Se o `index.md` mudou, confira que todos os conceitos
-novos estão listados. Se um conceito mudou de forma significativa, atualize `generated.at` e
-remova/atualize um `verified` que ficou mais antigo que a mudança (a revisão humana precisa
-acontecer de novo).
+The repo's lint is a **profile** (stricter on fields and weaker than the official one on some
+rules); CI runs both. W120 for documentation/skill files (`README.md`, `AGENTS.md`,
+`CLAUDE.md`, `SKILL.md`, `NOTICE.md`, `CONTRIBUTING.md`) is expected. The lint must exit with
+`0 errors` (warnings are reviewable). If `index.md` changed, check that all new concepts are
+listed. If a concept changed significantly, update `generated.at` and remove/update a
+`verified` that is older than the change (human review has to happen again).

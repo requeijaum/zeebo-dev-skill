@@ -1,10 +1,10 @@
 ---
 type: Reference
-title: Cobertura, lacunas e primeiro dia
-description: "Mapa do que este bundle cobre, o que ainda falta e comandos iniciais para construir e testar o Zeebx."
+title: Coverage, gaps and first day
+description: "Map of what this bundle covers, what is still missing, and starter commands to build and test Zeebx."
 tags: [zeebo, coverage, onboarding, quickstart, gaps]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
 sources:
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
@@ -20,84 +20,88 @@ sources:
     title: "Project build/test notes"
 ---
 
-# Cobertura, lacunas e primeiro dia
+# Coverage, gaps and first day
 
-Este conceito diz o que a skill cobre hoje, o que ela **não** cobre e como um colega novo
-começa a trabalhar no Zeebx sem redescobrir os comandos básicos. Os comandos de build são
-exemplos do checkout atual do Zeebx[^zeebx-emu]; confirme-os no `AGENTS.md` do seu checkout.
+This concept states what the skill covers today, what it does **not** cover, and how a new
+colleague starts working on Zeebx without rediscovering the basic commands. The build commands are
+examples from the current Zeebx checkout[^zeebx-emu]; confirm them in your checkout's `AGENTS.md`.
+For deeper platform/firmware evidence, the companion wiki is
+[zeebo-wiki](https://github.com/requeijaum/zeebo-wiki)[^zeebo-wiki].
 
-## Cobertura atual
+## Current coverage
 
-| Assunto | Conceito principal | Observação |
+| Subject | Main concept | Note |
 |---|---|---|
-| Hardware, BREW 4.0.2, ABI, memória, formatos | [Plataforma](platform.md) | guia, dumps, SDK e docs do Zeebx |
-| HLE × LLE, arquitetura do Zeebx, CPU, determinismo | [Emuladores](emulators.md) | inclui save state e cache |
-| SDK/toolchain, `.mod`/`.mif`, ZSDK, Ghidra | [Toolchain](toolchain-mod.md) | receitas de compilação e RE |
-| Port nativo/decomp, M0/M1, coroutines, CNK | [Ports nativos](native-ports.md) | já inclui SH-4/FTRV e ZSDK/Lua |
-| Codecs, `IMedia`, GLES/ATITC, assets | [Áudio, vídeo e assets](audio-video-assets.md) | foco em ARM11/QDSP-5/NAND |
-| IHID, Dragon/Z-Pad/Boomerang | [Controles HID](hid-controllers.md) | guest e host Linux |
-| Firmware 1.1.2, vtables, ROMFS/XIP, `zeebo-wiki` | [Engenharia reversa](reverse-engineering.md) | endereços são da firmware 1.1.2 |
-| Evidência, licenças, Git/PR | [Evidência e proveniência](testing-provenance.md) | regras de medição e proveniência |
-| Proveniência/licença do repo | [NOTICE.md](../NOTICE.md) | SDK proprietário x open source |
+| Hardware, BREW 4.0.2, ABI, memory, formats | [Platform](platform.md) | guide, dumps, SDK and Zeebx docs |
+| HLE vs LLE, Zeebx architecture, CPU, determinism | [Emulators](emulators.md) | includes save state, cache, Libretro and release notes |
+| SDK/toolchain, `.mod`/`.mif`, ZSDK, Ghidra | [Toolchain](toolchain-mod.md) | build and RE recipes |
+| Native port/decomp, M0/M1, coroutines, CNK | [Native ports](native-ports.md) | already includes SH-4/FTRV and ZSDK/Lua |
+| Codecs, `IMedia`, MIDI/soundfont/offload, GLES/ATITC, assets | [Audio, video and assets](audio-video-assets.md) | focus on ARM11/QDSP-5/NAND; includes MIDI synthesis offload |
+| IHID, Dragon/Z-Pad/Boomerang | [HID controllers](hid-controllers.md) | guest and Linux host |
+| Firmware 1.1.2, vtables, ROMFS/XIP, `zeebo-wiki` | [Reverse engineering](reverse-engineering.md) | addresses are from firmware 1.1.2 |
+| Evidence, licenses, Git/PR | [Evidence and provenance](testing-provenance.md) | measurement and provenance rules |
+| Repo provenance/license | [NOTICE.md](../NOTICE.md) | proprietary SDK vs open source |
 
-## Lacunas conhecidas
+## Known gaps
 
-- Builds/testes dos frontends **libretro, Android, iOS e Switch** (o texto cita os frontends,
-  mas não os fluxos de build e as ferramentas de verificação).
-- **Release/atualização** do Zeebx (empacotamento, chave de atualização, `THIRD-PARTY-NOTICES`,
-  `.so` + `.info` do libretro) em detalhe.
-- **MIDI/soundfont/offload recente** e arquitetura de áudio além do básico de codecs.
-- Ferramentas de **otimização de distribuição** (perfis de perfil/tamanho, localização SA1,
-  atlas PT-BR, scripts de `pack_enand`).
-- Detalhes de **rede/loja** da Z-Wheel e reimplementação do shell além do comportamento de
-  applet descrito em [Engenharia reversa](reverse-engineering.md).
-- **Z-Pad físico** `1a5c:3033` no host Linux, dois controles simultâneos, rumble e backends
-  Windows/macOS — continuam não medidos.
-- Validação em **hardware real** de tudo que hoje é conclusão HLE (heap, QDSP-5, Adreno 130,
-  IHID físico, NAND).
-- Uma revisão humana registrada (`verified`) e uma “passada de similaridade” contra o SDK
-  proprietário ainda não foram feitas.
+- Builds/tests of the **Android, iOS and Switch** frontends (the text mentions the frontends
+  but not their build flows and verification tools); the Libretro core is covered in
+  [Emulators](emulators.md).
+- **Distribution optimization** tools (profile/size profiles, localization of assets, atlas
+  work, `pack_enand` scripts).
+- **Network/store** details of the Z-Wheel and shell reimplementation beyond the applet behavior
+  described in [Reverse engineering](reverse-engineering.md).
+- **Physical Z-Pad** `1a5c:3033` on a Linux host, two simultaneous controllers, rumble and
+  Windows/macOS backends — remain unmeasured.
+- Validation on **real hardware** of everything that is currently an HLE conclusion (heap, QDSP-5,
+  Adreno 130, physical IHID, NAND).
+- A recorded human review (`verified`) and a "similarity pass" against the proprietary SDK
+  have not been done yet.
 
-## Primeiro dia no Zeebx (comandos de referência)
+## First day on Zeebx (reference commands)
 
-Os comandos abaixo vêm do `AGENTS.md` público do Zeebx[^zeebx-emu] e podem mudar; confira o
-checkout atual antes de rodar. Os caminhos de saída ficam em `target/release/` ou no diretório
-de build que o projeto escolher.
+The commands below come from Zeebx's public `AGENTS.md`[^zeebx-emu] and may change; check the
+current checkout before running. Output paths are under `target/release/` or in the build
+directory the project chooses.
 
 ```bash
-# ferramentas e requisições de build
+# tooling and build requirements
 python3 ferramentas/prepara_build.py
 
-# frontends desktop
+# desktop frontends
 cargo build --release --locked -p zeebx-standalone-egui
 cargo build --release --locked -p zeebx-standalone-qt
 
-# testes do núcleo e dos frontends desktop
+# core and desktop frontend tests
 cargo test --release --locked -p zeebx -p zeebx-standalone-egui -p zeebx-standalone-qt
 
-# subida rápida sem interface
+# quick start without a window
 timeout 60 ./target/release/zeebx controles
 
-# headless + core Libretro
+# headless + Libretro core
 cargo build --release --locked -p zeebx-headless -p zeebx-libretro
 python3 ferramentas/verifica_core.py target/release/libzeebx_libretro.so
 ```
 
-- O binário principal de interface é `zeebx-qt` (Qt 6.4+); o `zeebx` do egui é legado.
-- O comando de controles aceita `controles` e `controls` em versões recentes; confira
-  `--help`/o código do checkout.
-- Máquina com pouca RAM: `CARGO_BUILD_JOBS=1`, `free -m` antes, builds pesados no disco de
-  trabalho, não em `/` ou `/tmp`.
-- Uma mudança de código só está provada quando o teste/gate relevante roda e a saída é
-  conferida; “compilou” não substitui teste.
+- The main UI binary is `zeebx-qt` (Qt 6.4+); the egui `zeebx` is legacy.
+- The controls command accepts `controles` and `controls` in recent versions; check
+  `--help`/the checkout's code.
+- Low-RAM machine: `CARGO_BUILD_JOBS=1`, `free -m` first, heavy builds on the working disk,
+  not on `/` or `/tmp`.
+- A code change is only proven when the relevant test/gate runs and its output is checked;
+  "it compiled" is not a substitute for a test.
 
-## Como contribuir com cobertura
+## How to contribute coverage
 
-1. Leia [AGENTS.md](../AGENTS.md) e escolha um conceito de `references/`.
-2. Se o tema novo não cabe em um conceito existente, crie outro com frontmatter OKF completo,
-   links cruzados, fontes verificáveis, entrada nos dois `index.md` e registro no `log.md`.
-3. Rode `python3 scripts/okf_lint.py` e o validador oficial do OKF antes de abrir PR.
-4. Se um fato for medição própria sem URL pública, use um recurso `scope:` e diga na footnote
-   como reproduzir; não invente URL, commit ou data.
+1. Read [AGENTS.md](../AGENTS.md) and pick a concept from `references/`.
+2. If the new topic does not fit an existing concept, create another with complete OKF frontmatter,
+   cross-links, verifiable sources, an entry in both `index.md` files and a record in `log.md`.
+3. Run `python3 scripts/okf_lint.py` and the official OKF validator before opening a PR.
+4. If a fact is your own measurement with no public URL, use a `scope:` resource and state in the footnote
+   how to reproduce it; do not invent a URL, commit or date.
 
-[^zeebx-emu]: ZeebxTeam/zeebx-emu — `AGENTS.md`, `ARCHITECTURE.md`, `docs/implementation/` e `ferramentas/`.
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — `AGENTS.md`, `ARCHITECTURE.md`, `docs/implementation/`,
+    `docs/libretro/LIBRETRO_PLAN.md` and `ferramentas/`.
+[^zeebo-wiki]: requeijaum/zeebo-wiki — platform/firmware notes; key facts in this bundle were
+    re-checked against this wiki and `zeebo-lle` on 2026-12-22 (helper table has 200 slots;
+    the 178-entry ConstFile directory and Boomerang activation bytes were confirmed).

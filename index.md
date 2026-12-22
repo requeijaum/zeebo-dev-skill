@@ -1,52 +1,54 @@
 ---
 okf_version: "0.3"
 title: Zeebo Dev Skill
-description: "Conhecimento compilado e método para desenvolvimento, emulação, engenharia reversa e portabilidade no Zeebo/BREW 4.0.2."
-license: MIT
+description: "Compiled knowledge and method for development, emulation, reverse engineering and porting on Zeebo/BREW 4.0.2."
+license: CC-BY-4.0
 ---
 
 # Zeebo Dev Skill
 
-Este repositório é ao mesmo tempo uma **skill de agente** (Claude Code, Hermes, Codex) e um
-**bundle OKF v0.3** navegável. Comece por `SKILL.md` se for executar uma tarefa; leia os
-conceitos abaixo sob demanda.
+This repository is both an **agent skill** (Claude Code, Hermes, Codex) and a navigable
+**OKF v0.3 bundle**. Start with `SKILL.md` if you are going to execute a task; read the
+concepts below on demand.
 
 # Skill
 
-* [SKILL.md](SKILL.md) — skill de entrada: regras, receitas, pitfalls e roteamento para as referências.
+* [SKILL.md](SKILL.md) — entry skill: rules, recipes, pitfalls and routing to the references.
 
-# Referências (conceitos OKF)
+# References (OKF concepts)
 
-## Fundamentos
+## Fundamentals
 
-* [Plataforma](references/platform.md) — Fatos de hardware, modelo de execução BREW, ABI, memória e formatos de arquivo do Zeebo.
-* [Emuladores](references/emulators.md) — Comparação HLE × LLE, arquitetura do Zeebx, backends de CPU, determinismo e release.
+* [Platform](references/platform.md) — Zeebo hardware facts, BREW execution model, ABI, memory and file formats.
+* [Emulators](references/emulators.md) — HLE × LLE comparison, Zeebx architecture, CPU backends, determinism and release.
 
-## Construção e portabilidade
+## Building and porting
 
-* [Toolchain](references/toolchain-mod.md) — SDKs BREW, receita de compilação/empacotamento `.mod`, `.mif`, ZSDK, elf2mod/cifc e Ghidra.
-* [Ports nativos](references/native-ports.md) — Método de port de jogos/decomps para `.mod` ARM11: marcos M0/M1, áudio, memória, coroutines e gates.
-* [Áudio, vídeo e assets](references/audio-video-assets.md) — Codecs e `IMedia`, MIDI, GLES/ATITC, vídeo FMV e otimização de assets para a NAND de 1 GB.
+* [Toolchain](references/toolchain-mod.md) — BREW SDKs, `.mod`/`.mif` build/packaging recipe, ZSDK, elf2mod/cifc and Ghidra.
+* [Native ports](references/native-ports.md) — Method for porting games/decomps to ARM11 `.mod`: M0/M1 milestones, audio, memory, coroutines and gates.
+* [Audio, video and assets](references/audio-video-assets.md) — Codecs and `IMedia`, MIDI/SoundFont/offload, GLES/ATITC, FMV video and asset optimization for the 1 GB NAND.
 
-## Entrada e investigação
+## Input and investigation
 
-* [Controles HID](references/hid-controllers.md) — IHID, `hid_devices.cfg`, VID/PID dos controles oficiais, Dragon/Z-Pad no Linux e Boomerang real.
-* [Engenharia reversa](references/reverse-engineering.md) — ABI/vtables, ROMFS/XIP da firmware 1.1.2, LLE, Ghidra, comportamento de shell e regras do `zeebo-wiki`.
+* [HID controllers](references/hid-controllers.md) — IHID, `hid_devices.cfg`, VID/PID of the official controllers, Dragon/Z-Pad on Linux and real Boomerang.
+* [Reverse engineering](references/reverse-engineering.md) — ABI/vtables, ROMFS/XIP of firmware 1.1.2, LLE, Ghidra, shell behavior and `zeebo-wiki` rules.
 
-## Qualidade e método
+## Quality and method
 
-* [Evidência e proveniência](references/testing-provenance.md) — Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR.
+* [Evidence and provenance](references/testing-provenance.md) — Evidence ladder, determinism, licenses/provenance, build environment and Git/PR discipline.
 
-## Onboarding e manutenção
+## Onboarding and maintenance
 
-* [Cobertura e primeiro dia](references/coverage-and-start.md) — Mapa do que este bundle cobre, o que ainda falta e comandos iniciais para construir e testar o Zeebx.
+* [Coverage and first day](references/coverage-and-start.md) — Map of what this bundle covers, what is still missing, and initial commands to build and test Zeebx.
 
-# Governança e navegação
+# Governance and navigation
 
-* [AGENTS.md](AGENTS.md) — esquema e operações de manutenção do wiki (ingest, query, lint, write gates).
-* [README.md](README.md) — instalação como skill e visão geral do repositório.
-* [CONTRIBUTING.md](CONTRIBUTING.md) — fluxo de contribuição, gates e regras de proveniência.
-* [NOTICE.md](NOTICE.md) — proveniência, materiais proprietários/open source e limites da licença.
-* [log.md](log.md) — histórico cronológico de mudanças do bundle.
-* [references/index.md](references/index.md) — índice da pasta `references/`.
-* [LICENSE](LICENSE) — licença MIT do conteúdo e das ferramentas deste repo.
+* [AGENTS.md](AGENTS.md) — wiki maintenance schema and operations (ingest, query, lint, write gates).
+* [README.md](README.md) — installation as a skill and repository overview.
+* [CONTRIBUTING.md](CONTRIBUTING.md) — contribution flow, gates and provenance rules.
+* [NOTICE.md](NOTICE.md) — provenance, proprietary/open source materials and license limits.
+* [log.md](log.md) — chronological history of bundle changes.
+* [references/index.md](references/index.md) — index of the `references/` folder.
+* [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt) — CC-BY-4.0 license of the documentation content.
+* [LICENSE](LICENSE) — MIT license of this repo's scripts, tests, and automation.
+* [zeebo-wiki](https://github.com/requeijaum/zeebo-wiki) — companion platform/firmware wiki.

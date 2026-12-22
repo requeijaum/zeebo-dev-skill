@@ -1,10 +1,10 @@
 ---
 type: Reference
-title: Plataforma — hardware, BREW 4.0.2 e formatos
-description: "Fatos de hardware, modelo de execução BREW, ABI, memória e formatos de arquivo do Zeebo."
+title: Platform — hardware, BREW 4.0.2 and formats
+description: "Zeebo hardware facts, BREW execution model, ABI, memory and file formats."
 tags: [zeebo, brew, hardware, abi, formats]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97 (Zeebo Inc., 2009), §2.1 and ch. 3"
@@ -17,179 +17,179 @@ sources:
     title: "BREW 4.0.2 SP19 SDK"
 ---
 
-# Plataforma: hardware, BREW 4.0.2 e formatos
+# Platform: hardware, BREW 4.0.2 and formats
 
-## 1. Hardware (fonte: Zeebo Developer Guide 0.97, dumps e pesquisa pública)
+## 1. Hardware (source: Zeebo Developer Guide 0.97, dumps and public research)
 
-Tabela consolidada do Developer Guide[^zeebo-developer-guide], dos headers do SDK[^brew-sdk] e da arquitetura do Zeebx[^zeebx-emu].
+Consolidated table from the Developer Guide[^zeebo-developer-guide], the SDK headers[^brew-sdk] and the Zeebx architecture[^zeebx-emu].
 
-| Bloco | Fato |
+| Block | Fact |
 |---|---|
 | Chipset | **Qualcomm MSM7201A** + RTR6280 (RF) + PM7540 (PMIC) |
-| CPU de aplicação | **ARM11 / ARM1136** (ARMv6) a 528 MHz + **QDSP-5** |
-| CPU de modem | ARM9 + QDSP-4 dentro do MSM7201A |
-| GPU | **Adreno 130** (linhagem Imageon Z430) + MDP (composição/scan-out) |
-| RAM | 128 MB DDR SDRAM + 32 MB DDR empilhado no SoC |
-| NAND | 1 GB compartilhada (firmware, jogos, saves, cache) |
-| Vídeo | saída composta PAL-M/NTSC; framebuffer **640×480, 4:3, RGB565** |
-| Áudio | MIDI/wavetable 72 vozes, wavetable 512 KiB, 44 kHz; MP3, PCM, ADPCM (`0x0011`), CMX, QCELP |
-| 3D | **OpenGL ES 1.0+ Common Profile** via extensão BREW; fixed-point (`GLfixed`) é comum |
+| Application CPU | **ARM11 / ARM1136** (ARMv6) at 528 MHz + **QDSP-5** |
+| Modem CPU | ARM9 + QDSP-4 inside the MSM7201A |
+| GPU | **Adreno 130** (Imageon Z430 lineage) + MDP (composition/scan-out) |
+| RAM | 128 MB DDR SDRAM + 32 MB DDR stacked on the SoC |
+| NAND | 1 GB shared (firmware, games, saves, cache) |
+| Video | composite PAL-M/NTSC output; framebuffer **640×480, 4:3, RGB565** |
+| Audio | MIDI/wavetable 72 voices, 512 KiB wavetable, 44 kHz; MP3, PCM, ADPCM (`0x0011`), CMX, QCELP |
+| 3D | **OpenGL ES 1.0+ Common Profile** via BREW extension; fixed-point (`GLfixed`) is common |
 | 2D | BREW 2D (`IDisplay`, `IGraphics`, `IBitmap`) |
-| I/O | 3× USB 2.0 host (acessórios), 1× USB OTG, SD, RCA, GSM/UMTS |
-| SO | **BREW 4.0.2** customizado (Zeebo/TecToy) |
-| Entrada | 2 controles USB HID via `IHID`/`IHIDDevice`/`ISignal` |
+| I/O | 3× USB 2.0 host (accessories), 1× USB OTG, SD, RCA, GSM/UMTS |
+| OS | customized **BREW 4.0.2** (Zeebo/TecToy) |
+| Input | 2 USB HID controllers via `IHID`/`IHIDDevice`/`ISignal` |
 
-Boot na NAND: PBL → QCSBL → OEMSBL1/2 → APPSBL → APPS + AMSS. APPS é a firmware BREW
-(`1.1.2_APPS.bin`); AMSS é o modem. Para HLE, nada disso roda em runtime — os dumps são ground
-truth para disassembly e conferência de ABI.
+NAND boot: PBL → QCSBL → OEMSBL1/2 → APPSBL → APPS + AMSS. APPS is the BREW firmware
+(`1.1.2_APPS.bin`); AMSS is the modem. For HLE, none of this runs at runtime — the dumps are
+ground truth for disassembly and ABI checking.
 
-O guia oficial também diz: **heap de 32 MB** por app (o módulo já carregado dentro dele),
-**stack de 32 KB** (threads podem pedir mais), **save do jogo até 64 KB** em
-`/mod/<game>/udata/` na NAND (o SD só é documentado para instalação de jogos; escrita em
-`fs:/card0/udata` é não provada no console). O guia recomenda 35 FPS exibidos para evitar flicker
-em TV; meça Hz lógico e Hz exibido separadamente.
+The official guide also states: **32 MB heap** per app (the already-loaded module sits inside it),
+**32 KB stack** (threads may request more), **game save up to 64 KB** in
+`/mod/<game>/udata/` on NAND (the SD is only documented for game installation; writing to
+`fs:/card0/udata` is unproven on the console). The guide recommends 35 displayed FPS to avoid
+flicker on TV; measure logical Hz and displayed Hz separately.
 
-## 2. Modelo de execução BREW
+## 2. BREW execution model
 
-BREW é um ambiente COM-like em C sobre o AEE:
+BREW is a COM-like C environment on top of the AEE:
 
-- Toda API é uma interface com **vtable**: `IShell`, `IDisplay`, `IGraphics`, `IBitmap`,
+- Every API is an interface with a **vtable**: `IShell`, `IDisplay`, `IGraphics`, `IBitmap`,
   `IFileMgr`, `IFile`, `ISound`, `ISoundPlayer`, `IMedia`, `IHID`, `IHIDDevice`, `ISignal`,
   `IHeap`, `IFont`, `IImage`, `IWeb`, `INetMgr`…
-- O app é uma DLL relocável (`.mod`). O primeiro símbolo de `.text` é **`AEEMod_Load`**, que
-  registra o `CreateInstance` do módulo quando o AEE carrega o módulo.
-- Instâncias nascem de `ISHELL_CreateInstance(shell, ClassID, &obj)`. O ClassID é um `u32`
-  (ex.: Media Player `0x01010EF6`); o `.bid` do projeto declara os ClassIDs próprios.
-- **Event-driven, sem `main()`**: `HandleEvent(app, eCode, wParam, dwParam)` recebe
-  `EVT_APP_START`, `EVT_APP_STOP`, `EVT_APP_SUSPEND/RESUME`, `EVT_KEY`, `EVT_USER`…; trabalho
-  contínuo é timer (`ISHELL_SetTimer`) e `AEECallback`. O app devolve o controle ao AEE a cada
-  frame; isso deixa o “frame loop” no host, no HLE.
-- Sem libc com I/O ou heap: alocação é `MALLOC`/`FREE`/`REALLOC` do AEE; arquivo é
-  `IFileMgr`/`IFile`; não há `stdio`. Construtores globais C++ não rodam automaticamente no
-  modelo BREW (e alguns `AEEModGen.c` de vendor também não os chamam).
-- O núcleo do app é cooperativo/single-thread; multitasking real é desencorajado.
-- O **Zeebo** adiciona `IHID`/`IHIDDevice` + `ISignal`, OpenGL ES 1.x via EGL sobre
-  `IDisplay`/`IBitmap`, e matemática fixed-point em boa parte dos jogos.
+- The app is a relocatable DLL (`.mod`). The first symbol of `.text` is **`AEEMod_Load`**, which
+  registers the module's `CreateInstance` when the AEE loads the module.
+- Instances are created by `ISHELL_CreateInstance(shell, ClassID, &obj)`. The ClassID is a `u32`
+  (e.g. Media Player `0x01010EF6`); the project's `.bid` declares its own ClassIDs.
+- **Event-driven, no `main()`**: `HandleEvent(app, eCode, wParam, dwParam)` receives
+  `EVT_APP_START`, `EVT_APP_STOP`, `EVT_APP_SUSPEND/RESUME`, `EVT_KEY`, `EVT_USER`…; continuous
+  work is a timer (`ISHELL_SetTimer`) and `AEECallback`. The app returns control to the AEE every
+  frame; in HLE this leaves the "frame loop" on the host.
+- No libc with I/O or heap: allocation is the AEE's `MALLOC`/`FREE`/`REALLOC`; files go through
+  `IFileMgr`/`IFile`; there is no `stdio`. C++ global constructors do not run automatically in the
+  BREW model (and some vendor `AEEModGen.c` files don't call them either).
+- The app core is cooperative/single-threaded; real multitasking is discouraged.
+- The **Zeebo** adds `IHID`/`IHIDDevice` + `ISignal`, OpenGL ES 1.x via EGL over
+  `IDisplay`/`IBitmap`, and fixed-point math in many games.
 
-### HELPERS do AEE
+### AEE HELPERS
 
-Além das vtables de objeto, módulos dinâmicos usam uma tabela de ponteiros de função entregue
-pelo carregador (`MALLOC`, `STRLEN`, `memcpy`, `sprintf`…). O endereço dessa tabela chega em
-duas palavras antes da imagem carregada e o stub do `elf2mod` copia para dentro do módulo; por
-isso o módulo **não pode ser carregado no endereço 0** e a tabela de helpers precisa dos mesmos
-trampolins das vtables. `AEEHelperFuncs` da firmware (`0x10A7440C` no APPS 1.1.2) tem 117
-ponteiros Thumb; os helpers puros de string/memória executam código nativo, os acoplados ao
-runtime leem TLS/AppContext.
+Besides the object vtables, dynamic modules use a function-pointer table supplied by the
+loader (`MALLOC`, `STRLEN`, `memcpy`, `sprintf`…). The address of this table arrives in
+two words before the loaded image and the `elf2mod` stub copies it into the module; for
+this reason the module **cannot be loaded at address 0** and the helpers table needs the same
+trampolines as the vtables. The firmware's `AEEHelperFuncs` (`0x10A7440C` in APPS 1.1.2) has 200
+slots (re-checked against `zeebo-wiki`/`zeebo-lle`, 2026-12-22); pure string/memory helpers run
+native code, runtime-coupled ones read TLS/AppContext.
 
-### ABI, vtables e armadilhas
+### ABI, vtables and pitfalls
 
-- **A ordem dos slots é ABI.** Use os headers do BREW 4.0.2 SP19 como fonte canônica e confira
-  contra a vtable real da firmware (`IFILEMGR_VTBL_Z200.txt`/`vtbl.ods`) quando houver dúvida.
-- Em HLE, o truque clássico: vtables em região de endereços-sentinela não mapeada; `BLX` para
-  lá gera `FETCH_UNMAPPED`, o endereço codifica `(interface, slot)`, o emulador lê `r0..r3` e
-  pilha pela AAPCS e devolve `r0`.
-- AAPCS: `this` em `r0`; 4 argumentos incluem `r0` (`this`), logo o 4º parâmetro real fica em
-  **`r3`**, não em `[sp]`. Confira aridade no header antes de ler pilha.
-- `QueryInterface` precisa devolver objeto válido + `0` **ou** `NULL` + `ECLASSNOTSUPPORT (3)`.
-  Devolver `0` com `*ppObj == NULL` derruba `widgets.mod` com salto para vtable nula.
-- Em LLE, a lei medida para `IShell`/`IDisplay` do título é `índice = linha do SDK + 2`, mas
-  chamadores de widget/forms/btfe indexam `IDisplay` como SDK + 1. Sempre logue
-  `(família, slot, LR)` e infira pela forma dos argumentos; veja `reverse-engineering.md`.
+- **Slot order is ABI.** Use the BREW 4.0.2 SP19 headers as the canonical source and check
+  against the firmware's real vtable (`IFILEMGR_VTBL_Z200.txt`/`vtbl.ods`) when in doubt.
+- In HLE, the classic trick: vtables in an unmapped sentinel-address region; `BLX` to
+  there raises `FETCH_UNMAPPED`, the address encodes `(interface, slot)`, the emulator reads `r0..r3`
+  and the stack per AAPCS and returns `r0`.
+- AAPCS: `this` in `r0`; 4 arguments include `r0` (`this`), so the real 4th parameter is in
+  **`r3`**, not at `[sp]`. Check arity in the header before reading the stack.
+- `QueryInterface` must return a valid object + `0` **or** `NULL` + `ECLASSNOTSUPPORT (3)`.
+  Returning `0` with `*ppObj == NULL` crashes `widgets.mod` with a jump to a null vtable.
+- In LLE, the measured rule for the title's `IShell`/`IDisplay` is `index = SDK line + 2`, but
+  widget/forms/btfe callers index `IDisplay` as SDK + 1. Always log
+  `(family, slot, LR)` and infer from the shape of the arguments; see `reverse-engineering.md`.
 
-## 3. Anatomia de um título
+## 3. Anatomy of a title
 
-Exemplo real (Z-Wheel, shell OEM, App ID **274755**):
+Real example (Z-Wheel, OEM shell, App ID **274755**):
 
 ```
-mif/274755.mif                  metadados + ícones/boxart
+mif/274755.mif                  metadata + icons/boxart
 mod/274755/
-    tectoy.mod                  binário ARM relocável
-    tectoy.sig                  assinatura/autorização
-    tectoy.mif                  referenciado dentro do .sig
-    tectoy.bar / *.brf          recursos (strings, bitmaps, i18n _pt/_es/_esmx)
-    *.qxt / *.qxm / *.qxa       assets QXEngine (textura, modelo, animação)
+    tectoy.mod                  relocatable ARM binary
+    tectoy.sig                  signature/authorization
+    tectoy.mif                  referenced inside the .sig
+    tectoy.bar / *.brf          resources (strings, bitmaps, i18n _pt/_es/_esmx)
+    *.qxt / *.qxm / *.qxa       QXEngine assets (texture, model, animation)
     *.bmp *.png *.gif *.mp3 *.wav
     preload.xml, uiconfig.xml, tectoy.cfg, tt_prefs.db, rootca.cer
 ```
 
-O diretório do módulo tem o nome do App ID. O jogo pode ter `.bar`/`.brf` por idioma e bancos
-SQLite próprios (`tt_game_info`, `tt_prefs.db`).
+The module directory is named after the App ID. The game may have per-language `.bar`/`.brf` files and its own
+SQLite databases (`tt_game_info`, `tt_prefs.db`).
 
 ### `.mod`
 
-Não é ELF. Produto do `elf2mod` da Qualcomm: ELF ARM com `.text` em base 0, `.data`/`.bss` em
-seguida, `AEEMod_Load` como primeiro símbolo de `.text`, linkado com `--emit-relocs`, e
-transformado em blob auto-relocável com tabela de relocação embutida. Observado em
+Not ELF. Output of Qualcomm's `elf2mod`: an ARM ELF with `.text` at base 0, `.data`/`.bss`
+following, `AEEMod_Load` as the first symbol of `.text`, linked with `--emit-relocs`, and
+turned into a self-relocating blob with an embedded relocation table. Observed in
 `tectoy.mod`:
 
 ```
-+0x00: 2 branches ARM
++0x00: 2 ARM branches
 +0x08: "BREW" (magic)
-+0x0c: versão do formato
-+0x10: offset do código/entrada (0x40 num módulo, 0x200 em módulo externo com stub)
-+0x18/0x1c: tamanho/offsets de código+dados
-+0x40: primeira instrução ARM -> AEEMod_Load
++0x0c: format version
++0x10: code/entry offset (0x40 in a module, 0x200 in an external module with stub)
++0x18/0x1c: code+data size/offsets
++0x40: first ARM instruction -> AEEMod_Load
 ```
 
-Módulo externo com stub `BREW` v1 (`tectoy.mod`): `+0x00..+0x1FF` é stub de relocação
-(`magic` em +0, `code_off = 0x200` em +0x18); entrar em `+0` copia palavras de
-`[mod_base-8, mod_base-4]` para `[mod_base+0x1F8, mod_base+0x1FC]` e salta para
-`mod_base+0x200`. Endereços Ghidra importados em `0x10000` mapeiam para runtime como
+External module with `BREW` v1 stub (`tectoy.mod`): `+0x00..+0x1FF` is the relocation stub
+(`magic` at +0, `code_off = 0x200` at +0x18); entering at `+0` copies words from
+`[mod_base-8, mod_base-4]` to `[mod_base+0x1F8, mod_base+0x1FC]` and jumps to
+`mod_base+0x200`. Ghidra addresses imported at `0x10000` map to runtime as
 `mod_base + (VA_ghidra - 0x10000)`.
 
-O linker script oficial (`elf2mod.x`) força `*.o(.text.AEEMod_Load)` no começo; leia-o antes de
-culpar o compilador por offset errado.
+The official linker script (`elf2mod.x`) forces `*.o(.text.AEEMod_Load)` to the start; read it before
+blaming the compiler for a wrong offset.
 
 ### `.mif`
 
-Binário com header e tabela de offsets, seguido de records de tamanhos fixos:
+Binary with a header and an offset table, followed by fixed-size records:
 
 - applet: 20 B (`clsid, 0, app_id, 0, flags`);
-- dependência de classe: 8 B (`clsid, 0`);
-- privilégios: 4 B (máscara; `0x07AF` inclui `PL_FILE`, omite `PL_SHARED_WRITE`).
+- class dependency: 8 B (`clsid, 0`);
+- privileges: 4 B (mask; `0x07AF` includes `PL_FILE`, omits `PL_SHARED_WRITE`).
 
-`AEECLSID_CARD0_ACCESS = 0x0101414E` é o que concede `fs:/card0/`. Em applets completos
-testados no hardware, o `.mif` costuma ser resource-table (título, ícones 64×64 e 16×16, módulo,
-applet, dependências). `cifc` 7.10 (Toolset, sob Wine) gera o `.mif`: o bloco que vira
-dependência é **`Dependencies { ... }` no topo do `.cif`**; `deps = { ... }` dentro de `Applet`
-é ignorado silenciosamente. Confira os bytes com `cifc -input_mif x.mif -pre x.cif`.
+`AEECLSID_CARD0_ACCESS = 0x0101414E` is what grants `fs:/card0/`. In full applets tested on
+hardware, the `.mif` is usually a resource table (title, 64×64 and 16×16 icons, module,
+applet, dependencies). `cifc` 7.10 (Toolset, under Wine) generates the `.mif`: the block that becomes
+a dependency is **`Dependencies { ... }` at the top of the `.cif`**; `deps = { ... }` inside `Applet`
+is silently ignored. Check the bytes with `cifc -input_mif x.mif -pre x.cif`.
 
-O `.mif` precisa estar ao lado do `.mod` com o mesmo basename e ClassID coerente com o `.bid`;
-`zeebx` descobre o applet a criar por ele.
+The `.mif` must sit next to the `.mod` with the same basename and a ClassID consistent with the `.bid`;
+`zeebx` discovers which applet to create from it.
 
 ### `.sig`, `.bar`/`.brf`, QXEngine, GGZ
 
-- `.sig`: autorização/assinatura de execução; contém o nome do `.mif`. Emuladores HLE costumam
-  ignorar a verificação criptográfica, mas o arquivo faz parte do pacote em muitos títulos.
-- `.bar`/`.brf`: resource files BREW (strings, bitmaps, i18n); `.brf` aparece por idioma.
-- `.qxt/.qxm/.qxa`: assets da **QXEngine** (engine 3D da Qualcomm distribuída com o SDK do
-  Zeebo). É código ARM normal ligado ao app; roda no JIT se as APIs BREW abaixo existirem.
-- `.ggz`/GGZ: arquivos de assets comprimidos usados por vários jogos; há unpackers abertos
-  (ex.: `TuxbrewTools`/`ggzbrewtools`, `ggzupk.py` do OpenZeebo). Não confie em layout sem
-  conferir contra o arquivo real.
+- `.sig`: execution authorization/signature; contains the `.mif` name. HLE emulators usually
+  skip the cryptographic check, but the file is part of the package in many titles.
+- `.bar`/`.brf`: BREW resource files (strings, bitmaps, i18n); `.brf` appears per language.
+- `.qxt/.qxm/.qxa`: assets of the **QXEngine** (Qualcomm's 3D engine shipped with the Zeebo
+  SDK). It is ordinary ARM code linked into the app; it runs in the JIT if the BREW APIs below exist.
+- `.ggz`/GGZ: compressed asset files used by several games; open unpackers exist
+  (e.g. `TuxbrewTools`/`ggzbrewtools`, OpenZeebo's `ggzupk.py`). Do not trust a layout without
+  checking it against the real file.
 
-## 4. Segurança do console (só importa para hardware real)
+## 4. Console security (only matters for real hardware)
 
-- Cada console tem um `61u.key` de 14 caracteres que ativa o modo dev via SD; era gerado por
-  ferramenta interna e não vazou. O caminho conhecido é extrair do console (JTAG) ou usar
-  console desbloqueado.
-- Assinatura digital de código é o mecanismo do BREW MP; emulador HLE ignora.
-- Dumps de NAND, bootloaders modificados e chaves **não** entram neste repo nem em git público.
+- Each console has a 14-character `61u.key` that enables dev mode via SD; it was generated by an
+  internal tool and has not leaked. The known path is to extract it from the console (JTAG) or use an
+  unlocked console.
+- Digital code signing is the BREW MP mechanism; an HLE emulator ignores it.
+- NAND dumps, modified bootloaders and keys do **not** go into this repo or any public git.
 
-## 5. O que é “fato” aqui
+## 5. What counts as "fact" here
 
-Fatos de especificação vêm do Developer Guide 0.97 e dos headers do SDK 4.0.2 SP19; fatos de
-formato vêm de dumps e do `elf2mod`; fatos de comportamento vêm de medição. Onde o documento
-antigo contradiz o código atual, o código atual ganha — e a skill deve ser corrigida.
+Specification facts come from the Developer Guide 0.97 and the SDK 4.0.2 SP19 headers; format
+facts come from dumps and `elf2mod`; behavior facts come from measurement. Where the older
+document contradicts the current code, the current code wins — and the skill should be corrected.
 
-## Relacionados
+## Related
 
-- [Emuladores](emulators.md) — como essas APIs e formatos viram runtime HLE/LLE.
-- [Toolchain](toolchain-mod.md) — como os formatos `.mod`/`.mif` são produzidos e revertidos.
-- [Controles HID](hid-controllers.md) — a extensão de entrada do Zeebo sobre BREW.
-- [Cobertura e primeiro dia](coverage-and-start.md) — onboarding e lacunas.
-- [Índice de referências](index.md) — catálogo OKF desta pasta.
+- [Emulators](emulators.md) — how these APIs and formats become HLE/LLE runtime.
+- [Toolchain](toolchain-mod.md) — how the `.mod`/`.mif` formats are produced and reversed.
+- [HID controllers](hid-controllers.md) — Zeebo's input extension over BREW.
+- [Coverage and first day](coverage-and-start.md) — onboarding and gaps.
+- [Reference index](index.md) — OKF catalog of this folder.
 
-[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 (Zeebo Inc., 2009), §2.1 e cap. 3.
-[^brew-sdk]: Headers do BREW 4.0.2 SP19 e API Reference OEM.
-[^zeebx-emu]: Repositório Zeebx: ARCHITECTURE.md e docs/.
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 (Zeebo Inc., 2009), §2.1 and ch. 3.
+[^brew-sdk]: BREW 4.0.2 SP19 headers and OEM API Reference.
+[^zeebx-emu]: Zeebx repository: ARCHITECTURE.md and docs/.
