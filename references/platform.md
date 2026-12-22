@@ -4,7 +4,7 @@ title: Platform — hardware, BREW 4.0.2 and formats
 description: "Zeebo hardware facts, BREW execution model, ABI, memory and file formats."
 tags: [zeebo, brew, hardware, abi, formats]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97 (Zeebo Inc., 2009), §2.1 and ch. 3"

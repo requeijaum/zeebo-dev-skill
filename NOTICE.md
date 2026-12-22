@@ -37,8 +37,9 @@ use. Commands and flags here are technical recipes; check the terms of the tools
 ## License of this repository
 
 - **Documentation content** (`SKILL.md`, `README.md`, `AGENTS.md`, `NOTICE.md`,
-  `CONTRIBUTING.md`, `CLAUDE.md`, `index.md`, `log.md`, and `references/`) is licensed under
-  **CC-BY-4.0** — see [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt).
+  `CONTRIBUTING.md`, `CLAUDE.md`, `index.md`, `log.md`, `.github/ISSUE_TEMPLATE/`, and
+  `references/`) is licensed under **CC-BY-4.0** — see
+  [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt).
 - **Original scripts, tests, and automation** (`scripts/`, `tests/`, `.github/workflows/`)
   are licensed under **MIT** — see [LICENSE](LICENSE).
 

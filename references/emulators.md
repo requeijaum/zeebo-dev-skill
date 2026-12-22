@@ -4,7 +4,7 @@ title: Emulators — HLE, LLE and the ecosystem
 description: "HLE vs LLE comparison, Zeebx architecture, CPU backends, determinism and release."
 tags: [zeebo, emulation, hle, lle, zeebx, architecture]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
@@ -112,12 +112,12 @@ The `zeebo-lle` project runs the real firmware on Unicorn ARM/Thumb. Facts that 
 
 - **ROMFS/XIP**: `ConstFile` has 178 pointers at `0x11424B9C..0x11424E64`; each 24-byte
   descriptor is `{path_va, 0, payload_size, prefix_size, total_size, data_va}`. Several BREW
-  modules are already **embedded** in the firmware as XIP, not missing from NAND: there are 24
-  embedded XIP modules, and the seven system-extension modules are `forms.mod`,
-  `widgets.mod`, `isql.mod` (native SQLite3), `qcsans_ttf.mod`, `icontrols.mod`, `imenu.mod`,
-  `framewidget.mod`; `tectoy.ttf` and `aeecontrols.bar` are in the same table. Before writing
-  a shim, check whether it is already there. (Re-checked against `zeebo-lle`/`zeebo-wiki`,
-  2026-12-22.)
+  modules are already **embedded** in the firmware as XIP, not missing from NAND: the directory
+  has 26 `.mod` entries (20 unique `.mod` paths, all with `prefix_size = 8`), and the seven
+  system-extension modules are `forms.mod`, `widgets.mod`, `isql.mod` (native SQLite3),
+  `qcsans_ttf.mod`, `icontrols.mod`, `imenu.mod`, `framewidget.mod`; `tectoy.ttf` and
+  `aeecontrols.bar` are in the same table. Before writing a shim, check whether it is already
+  there. (Read directly from `1.1.2_APPS.bin` on 2026-12-22.)
 - **XIP/BREW v1 prefix**: an XIP module has `prefix_size = 8` with `[data_va] = 0x00010000` and
   `[data_va+4] = 0x10A7440C`, ARM entry `AEEMod_Load` at `code_va = data_va+8` (enters
   Thumb via `add ip, pc, #1; bx ip`). An external `BREW` v1 module has a `0x200`-byte stub.

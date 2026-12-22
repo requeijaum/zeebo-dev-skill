@@ -4,7 +4,7 @@ title: Coverage, gaps and first day
 description: "Map of what this bundle covers, what is still missing, and starter commands to build and test Zeebx."
 tags: [zeebo, coverage, onboarding, quickstart, gaps]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
@@ -102,6 +102,8 @@ python3 ferramentas/verifica_core.py target/release/libzeebx_libretro.so
 
 [^zeebx-emu]: ZeebxTeam/zeebx-emu — `AGENTS.md`, `ARCHITECTURE.md`, `docs/implementation/`,
     `docs/libretro/LIBRETRO_PLAN.md` and `ferramentas/`.
-[^zeebo-wiki]: requeijaum/zeebo-wiki — platform/firmware notes; key facts in this bundle were
-    re-checked against this wiki and `zeebo-lle` on 2026-12-22 (helper table has 200 slots;
-    the 178-entry ConstFile directory and Boomerang activation bytes were confirmed).
+[^zeebo-wiki]: requeijaum/zeebo-wiki — platform/firmware notes; key constants were re-checked
+    on 2026-12-22 against this wiki and `zeebo-lle`, plus a direct read of `1.1.2_APPS.bin`:
+    178 ConstFile entries, 26 `.mod` entries (20 unique paths, all `prefix_size = 8`), and a
+    200-slot `AEEHelperFuncs` table (191 nonzero). Boomerang activation bytes are from the
+    local captures recorded in [HID controllers](hid-controllers.md).

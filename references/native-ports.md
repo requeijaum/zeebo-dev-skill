@@ -4,7 +4,7 @@ title: Native ports and decomps for Zeebo
 description: "Method for porting games/decomps to an ARM11 .mod: milestones M0/M1, audio, memory, coroutines and gates."
 tags: [zeebo, brew, porting, decomp, arm11, playbook]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"

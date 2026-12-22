@@ -4,7 +4,7 @@ title: Reverse Engineering, ABI and Firmware
 description: "ABI/vtables, firmware 1.1.2 ROMFS/XIP, LLE, Ghidra, shell behavior, and zeebo-wiki rules."
 tags: [zeebo, firmware, lle, reverse-engineering, abi, wiki]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebo-wiki
     resource: https://github.com/requeijaum/zeebo-wiki
@@ -115,8 +115,8 @@ Before disassembling anything, gather the cheap sources:
 - **Class registration** at `0x10C3A018..`: 16-byte records `{clsid, flags, 0, ctor}`;
   system control `0x01006C02` → `0x10E9F93F`.
 - `0x0102FA3E` (SQLite mutex signal factory) is not exported by any of the seven
-  system-extension XIP modules (there are 24 embedded XIP modules in total); stub it only after
-  the delegation loop returns `ECLASSNOTSUPPORT`.
+  system-extension XIP modules (the 178-entry ConstFile directory has 26 `.mod` entries covering
+  20 unique paths); stub it only after the delegation loop returns `ECLASSNOTSUPPORT`.
 
 ### Current LLE limits (do not promise beyond them)
 

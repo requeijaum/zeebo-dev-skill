@@ -6,8 +6,9 @@
   **CC-BY-4.0** (`LICENSE-CC-BY-4.0.txt`) and scripts/tests/automation as **MIT** (`LICENSE`);
   added the `zeebo-wiki` companion reference; expanded Libretro/release and
   MIDI/SoundFont/synthesis-offload coverage; re-checked sensitive firmware facts against
-  `zeebo-wiki`/`zeebo-lle` and corrected `AEEHelperFuncs` to **200 slots** and the XIP note to
-  **24 embedded modules / 7 system-extension modules**; prepared `v0.1.0`.
+  `zeebo-wiki`/`zeebo-lle` and corrected `AEEHelperFuncs` to **200 slots** (191 nonzero in
+  `1.1.2_APPS.bin`) and the XIP note to **26 `.mod` entries / 20 unique paths** (seven
+  system-extension modules), after a direct read of the firmware directory; prepared `v0.1.0`.
 * **Update**: `SKILL.md` trimmed to ~193 lines / 12 KB (router + rules + quick reference),
   with detail moved to the concepts; added `references/coverage-and-start.md`; `[^id]`
   footnotes in the 9 concepts; `status: draft` on all until human review; `CONTRIBUTING.md`

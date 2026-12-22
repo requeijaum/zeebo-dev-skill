@@ -4,7 +4,7 @@ title: Audio, video and assets
 description: "Codecs and IMedia, MIDI/SoundFont/offload, GLES/ATITC, FMV video, and asset optimization for the 1 GB NAND."
 tags: [zeebo, audio, video, gles, assets, optimization]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97, §9 and audio/video limits"

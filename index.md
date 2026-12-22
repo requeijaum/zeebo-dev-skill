@@ -20,18 +20,18 @@ concepts below on demand.
 ## Fundamentals
 
 * [Platform](references/platform.md) — Zeebo hardware facts, BREW execution model, ABI, memory and file formats.
-* [Emulators](references/emulators.md) — HLE × LLE comparison, Zeebx architecture, CPU backends, determinism and release.
+* [Emulators](references/emulators.md) — HLE vs LLE comparison, Zeebx architecture, CPU backends, determinism and release.
 
 ## Building and porting
 
-* [Toolchain](references/toolchain-mod.md) — BREW SDKs, `.mod`/`.mif` build/packaging recipe, ZSDK, elf2mod/cifc and Ghidra.
-* [Native ports](references/native-ports.md) — Method for porting games/decomps to ARM11 `.mod`: M0/M1 milestones, audio, memory, coroutines and gates.
+* [Toolchain](references/toolchain-mod.md) — BREW SDKs, `.mod` build/packaging recipe, `.mif`, ZSDK, elf2mod/cifc and Ghidra.
+* [Native ports](references/native-ports.md) — Method for porting games/decomps to an ARM11 `.mod`: milestones M0/M1, audio, memory, coroutines and gates.
 * [Audio, video and assets](references/audio-video-assets.md) — Codecs and `IMedia`, MIDI/SoundFont/offload, GLES/ATITC, FMV video and asset optimization for the 1 GB NAND.
 
 ## Input and investigation
 
-* [HID controllers](references/hid-controllers.md) — IHID, `hid_devices.cfg`, VID/PID of the official controllers, Dragon/Z-Pad on Linux and real Boomerang.
-* [Reverse engineering](references/reverse-engineering.md) — ABI/vtables, ROMFS/XIP of firmware 1.1.2, LLE, Ghidra, shell behavior and `zeebo-wiki` rules.
+* [HID controllers](references/hid-controllers.md) — IHID, `hid_devices.cfg`, official controller VID/PIDs, Dragon/Z-Pad on Linux, and the real Boomerang.
+* [Reverse engineering](references/reverse-engineering.md) — ABI/vtables, firmware 1.1.2 ROMFS/XIP, LLE, Ghidra, shell behavior, and `zeebo-wiki` rules.
 
 ## Quality and method
 
@@ -39,7 +39,7 @@ concepts below on demand.
 
 ## Onboarding and maintenance
 
-* [Coverage and first day](references/coverage-and-start.md) — Map of what this bundle covers, what is still missing, and initial commands to build and test Zeebx.
+* [Coverage and first day](references/coverage-and-start.md) — Map of what this bundle covers, what is still missing, and starter commands to build and test Zeebx.
 
 # Governance and navigation
 

@@ -4,7 +4,7 @@ title: Toolchain — from C/C++ to .mod and from .mod back to C
 description: "BREW SDKs, .mod build/packaging recipe, .mif, ZSDK, elf2mod/cifc and Ghidra."
 tags: [zeebo, brew, toolchain, elf2mod, mif, zsdk, ghidra]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: brew-sdk-toolset
     resource: "scope: BREW 4.0.2 SP19 SDK headers and Toolset 7.10 elf2mod/cifc"

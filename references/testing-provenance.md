@@ -4,7 +4,7 @@ title: Evidence, testing, licenses and workflow
 description: "Evidence ladder, determinism, licenses/provenance, build environment and Git/PR discipline."
 tags: [zeebo, testing, evidence, licenses, provenance, workflow]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"

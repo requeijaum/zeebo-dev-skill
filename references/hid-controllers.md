@@ -4,7 +4,7 @@ title: Zeebo USB HID Controllers
 description: "IHID, hid_devices.cfg, official controller VID/PIDs, Dragon/Z-Pad on Linux, and the real Boomerang."
 tags: [zeebo, hid, input, controllers, dragon, zpad, boomerang]
 status: draft
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:02:31Z" }
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T01:08:03Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97, IHID and peripheral sections"
