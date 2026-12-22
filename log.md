@@ -2,6 +2,9 @@
 
 ## 2026-12-22
 
+* **Audit**: adicionado `NOTICE.md` explicitando que o SDK/documentação proprietários do
+  Zeebo/BREW são referência de estudo (sem redistribuição) e que a MIT cobre apenas o conteúdo
+  e os scripts originais, separando-os dos projetos open source citados.
 * **Audit**: revisão contra o validador oficial OKF v0.3, o padrão de skills do Hermes e as
   fontes primárias; corrigidos atores inválidos em `sources[].author`, autoria
   `hermes-agent/deepseek-flash`, descrições dos índices iguais às dos conceitos e adicionadas

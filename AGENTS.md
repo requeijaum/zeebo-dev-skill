@@ -110,8 +110,8 @@ Campos opcionais e regras:
   afirmação vem com medida/fonte ou marcada como hipótese/não medido.
 - Preserve o estilo “porquê, não só o quê”; não transforme o wiki em marketing.
 - **Write gates**:
-  - não commite ROMs, firmware, dumps, executáveis OEM, imagens de jogos, tokens, senhas,
-    chaves, IPs internos ou caminhos pessoais de máquina;
+  - não commite ROMs, firmware, dumps, executáveis OEM, imagens de jogos, headers/trechos do
+    SDK proprietário, tokens, senhas, chaves, IPs internos ou caminhos pessoais de máquina;
   - não copie código entre licenças incompatíveis; ao adicionar fato novo, prefira resumo e
     link à fonte em vez de colar blocos longos de terceiros;
   - mudança destrutiva (apagar conceito, renomear, mudar `status` para `deprecated`, alterar

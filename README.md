@@ -118,4 +118,7 @@ Não inclua neste repo:
 ## Licença
 
 MIT — veja [LICENSE](LICENSE). Os fatos técnicos foram destilados de documentação pública,
-medições próprias e código aberto compatível; não há código proprietário aqui.
+medições próprias, SDK/documentação proprietários do Zeebo/BREW usados apenas como referência
+e projetos de código aberto compatíveis; não há SDK, firmware, ROM, código proprietário nem
+assets de jogos neste repo. Leia [NOTICE.md](NOTICE.md) para a separação entre a licença MIT
+do conteúdo original e os materiais de terceiros.

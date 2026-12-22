@@ -18,7 +18,7 @@ except ImportError:  # pragma: no cover - environment guard
 
 ROOT = Path(__file__).resolve().parent.parent
 RESERVED = {"index.md", "log.md"}
-NON_CONCEPTS = {"SKILL.md", "README.md", "AGENTS.md", "CLAUDE.md"}
+NON_CONCEPTS = {"SKILL.md", "README.md", "AGENTS.md", "CLAUDE.md", "NOTICE.md"}
 TIMESTAMP_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2}))?$"
 )

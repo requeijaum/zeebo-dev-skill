@@ -41,6 +41,7 @@ conceitos abaixo sob demanda.
 
 * [AGENTS.md](AGENTS.md) — esquema e operações de manutenção do wiki (ingest, query, lint, write gates).
 * [README.md](README.md) — instalação como skill e visão geral do repositório.
+* [NOTICE.md](NOTICE.md) — proveniência, materiais proprietários/open source e limites da licença.
 * [log.md](log.md) — histórico cronológico de mudanças do bundle.
 * [references/index.md](references/index.md) — índice da pasta `references/`.
 * [LICENSE](LICENSE) — licença MIT do conteúdo e das ferramentas deste repo.
