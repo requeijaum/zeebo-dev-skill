@@ -18,21 +18,29 @@ armadilhas que custam horas e a disciplina de evidência deste tipo de projeto.
 - `index.md` — catálogo OKF v0.3 do bundle, com descrição de cada conceito (divulgação
   progressiva: leia o índice antes de abrir páginas).
 - `references/*.md` — conceitos OKF: cada arquivo tem frontmatter (`type`, `title`,
-  `description`, `tags`, `status`, `generated`, `sources`), links cruzados e fontes.
+  `description`, `tags`, `status`, `generated`, `sources`), footnotes e links cruzados; estão
+  em `status: draft` até revisão humana (`verified`).
   - `references/platform.md` — hardware, BREW 4.0.2, ABI/vtables, memória e formatos.
   - `references/emulators.md` — HLE × LLE, arquitetura do Zeebx, backends de CPU e determinismo.
   - `references/toolchain-mod.md` — ARM/BREW, `elf2mod`, `cifc`, SDKs, Ghidra e empacotamento.
-  - `references/native-ports.md` — port nativo de jogos/decomps, M0/M1, memória e coroutines.
+  - `references/native-ports.md` — port nativo de jogos/decomps, M0/M1, memória, coroutines, CNK.
   - `references/audio-video-assets.md` — áudio, MIDI, vídeo, GLES/ATITC e otimização de assets.
   - `references/hid-controllers.md` — IHID, `hid_devices.cfg`, Dragon, Z-Pad e Boomerang.
   - `references/reverse-engineering.md` — Ghidra, strings, ROMFS/XIP, LLE e `zeebo-wiki`.
   - `references/testing-provenance.md` — evidência, testes, determinismo, licenças e PRs.
+  - `references/coverage-and-start.md` — cobertura, lacunas e primeiro dia no Zeebx.
 - `AGENTS.md` — schema LLM-wiki do bundle: camadas fonte/wiki, frontmatter, links, operações de
   ingest/query/lint e write gates para agentes que mantêm o conhecimento.
+- `CONTRIBUTING.md` — fluxo de contribuição, gates e regras de proveniência.
 - `CLAUDE.md` — ponteiro curto para `SKILL.md`/`AGENTS.md`/`index.md` no Claude Code.
+- `NOTICE.md` — proveniência: SDK proprietário, projetos open source e limites da licença MIT.
 - `log.md` — histórico cronológico das mudanças do wiki (formato do padrão LLM-wiki).
-- `scripts/okf_lint.py` — validador sem rede: frontmatter OKF, campos de proveniência, links
-  relativos, índices, log e frontmatter/skill do Hermes. Roda em CI (`.github/workflows/okf.yml`).
+- `scripts/okf_lint.py` — lint do perfil do bundle (mais estrito que OKF em alguns campos;
+  não substitui o validador oficial): frontmatter, atores, fontes, links relativos, índices,
+  log e frontmatter/skill do Hermes.
+- `tests/test_okf_lint.py` — testes unitários do lint.
+- `.github/workflows/okf.yml` — CI: lint do perfil, testes do lint e validador oficial OKF v0.3
+  fixado por commit.
 
 ## Instalação
 
@@ -72,9 +80,10 @@ bom guia de entrada: leia-o inteiro e depois consulte `references/` conforme o a
    pela `description` e abra só o arquivo relevante (ex.: `references/hid-controllers.md` para
    controle USB; `references/toolchain-mod.md` para compilar `.mod`).
 3. Confirme no repositório alvo o estado atual: `git status`, branch, docs e testes.
-4. Antes de contribuir, rode `python3 scripts/okf_lint.py` (instale `pyyaml` se o ambiente não
-   tiver). O script valida frontmatter OKF v0.3, `sources`, links, índices, `log.md` e o
-   padrão de frontmatter da skill.
+4. Antes de contribuir, rode `python3 scripts/okf_lint.py` e
+   `python3 -m unittest discover -s tests -v` (instale `pyyaml` se o ambiente não tiver). O
+   CI também roda o validador oficial OKF v0.3; o lint local é um perfil mais estrito em alguns
+   campos, mas não substitui o oficial.
 5. Se descobrir algo que a skill não sabia ou que mudou, siga `AGENTS.md`: atualize o conceito
    afetado, `sources`, links, os índices e registre no `log.md` no mesmo PR.
 
@@ -91,7 +100,8 @@ tornam o conhecimento consultável e mantível por qualquer agente, não só pel
   entrada para execução de tarefa e segue o padrão Hermes/Claude (descrição ≤60 caracteres,
   seções `When to Use`/`Prerequisites`/`How to Run`/`Quick Reference`/`Procedure`/`Pitfalls`/
   `Verification`).
-- `sources` cita os repositórios/documentos reais; `verified` só é preenchido por revisão
+- `sources` cita os repositórios/documentos reais e o corpo usa footnotes nas afirmações
+  principais; `status: draft` fica até revisão humana e `verified` só é preenchido por revisão
   humana (`human:<id>`) — agentes não declaram revisão humana.
 
 ## Princípios

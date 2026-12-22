@@ -3,8 +3,8 @@ type: Reference
 title: Controles USB HID do Zeebo
 description: "IHID, hid_devices.cfg, VID/PID dos controles oficiais, Dragon/Z-Pad no Linux e Boomerang real."
 tags: [zeebo, hid, input, controllers, dragon, zpad, boomerang]
-status: stable
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
+status: draft
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97, IHID and peripheral sections"
@@ -21,6 +21,8 @@ sources:
 ---
 
 # Controles USB HID do Zeebo
+
+IHID e limites do hardware vêm do Developer Guide[^zeebo-developer-guide]; a configuração original é a `hid_devices.cfg`[^hid-devices-cfg]; as medições locais estão em `capture-measurements`[^capture-measurements] e o comportamento no Zeebx em `zeebx-emu`[^zeebx-emu].
 
 ## 1. Como o Zeebo vê os controles (guest)
 
@@ -218,3 +220,8 @@ imprimir sistema, VID:PID e fonte do mapping para que falha de mapping seja vis�
 - [Ports nativos](native-ports.md) — input de jogo, `EVT_KEY` vs pad e suspend/resume.
 - [Evidência e proveniência](testing-provenance.md) — como registrar capturas e o que é HLE.
 - [Índice de referências](index.md) — catálogo OKF desta pasta.
+
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 — IHID/IHIDDevice e periféricos.
+[^hid-devices-cfg]: Configuração original de hid_devices.cfg publicada em tripleoxygen.
+[^capture-measurements]: Capturas locais de evdev/SDL do Dragon (1eaa:0135) e do receptor Boomerang (15a2:0003).
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — implementação de input/HID.

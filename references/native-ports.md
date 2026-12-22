@@ -3,8 +3,8 @@ type: Playbook
 title: Ports nativos e decomps para Zeebo
 description: "Método de port de jogos/decomps para .mod ARM11: marcos M0/M1, áudio, memória, coroutines e gates."
 tags: [zeebo, brew, porting, decomp, arm11, playbook]
-status: stable
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:26:43Z" }
+status: draft
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"
@@ -23,8 +23,10 @@ sources:
 # Ports nativos e decomps para Zeebo
 
 Este é o método geral aprendido nos ports de Sonic Adventure 1/2, Sonic Mania (RSDKv5),
-Daytona USA (Model 2) e CvS2. Cada projeto tem particularidades; o que se repete é a ordem de
-prova, os limites da plataforma e as armadilhas de C/C++ no ARM11.
+Daytona USA (Model 2) e CvS2. Combina limites do Developer Guide[^zeebo-developer-guide],
+medições dos ports[^port-measurements], notas da wiki[^zeebo-wiki] e comportamento do
+Zeebx[^zeebx-emu]. Cada projeto tem particularidades; o que se repete é a ordem de prova, os
+limites da plataforma e as armadilhas de C/C++ no ARM11.
 
 ## 1. Regra de camadas
 
@@ -187,6 +189,9 @@ arm-none-eabi-g++ -std=c++20 -Os -march=armv6 -mcpu=arm1136j-s -mfloat-abi=soft 
 
 ### SH-4 asm à mão (CNK) — lições
 
+Os caminhos desta seção são do checkout do port SA2/CNK (`sdk/ninja/`, `pending/`, `tests/sh4/`),
+não deste repositório.
+
 - Decodifique o asm em `sdk/ninja/X.c` à mão: `FTRV` é column-major
   (`m0*a+m4*b+m8*c+m12*w`), `FIPR` escreve em `FR[n+3]`, par de `FMOV` tem o registrador par no
   endereço menor. Escreva C em `pending/`, adicione **um** caso ao oráculo
@@ -261,3 +266,8 @@ arm-none-eabi-g++ -std=c++20 -Os -march=armv6 -mcpu=arm1136j-s -mfloat-abi=soft 
 - [Controles HID](hid-controllers.md) — input físico e emulado.
 - [Evidência e proveniência](testing-provenance.md) — o que conta como prova e como registrar.
 - [Índice de referências](index.md) — catálogo OKF desta pasta.
+
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 — memória, áudio, IHID e boas práticas.
+[^port-measurements]: Logs de build/teste e medições dos ports SA1, SA2, RSDK, Daytona e CvS2 (2026).
+[^zeebo-wiki]: requeijaum/zeebo-wiki.
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — arquitetura HLE e ferramentas de execução.

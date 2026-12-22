@@ -16,4 +16,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m pip install --disable-pip-version-check pyyaml
-      - run: python3 scripts/okf_lint.py
+      - name: Bundle profile lint
+        run: python3 scripts/okf_lint.py
+      - name: Bundled lint tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Fetch official OKF v0.3 validator (pinned)
+        run: |
+          git clone https://github.com/open-knowledge-format/open-knowledge-format.git /tmp/okf-spec
+          git -C /tmp/okf-spec checkout dfef2d1572aba0f9a1b7d305f6cf02836b62cce1
+      - name: Official OKF v0.3 validator
+        # W120 for README.md/AGENTS.md/CLAUDE.md/SKILL.md/NOTICE.md/CONTRIBUTING.md is expected:
+        # they are documentation/skill files, not OKF concepts. Errors still fail the job.
+        run: python3 /tmp/okf-spec/skills/okf-generate/scripts/validate.py .

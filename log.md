@@ -2,6 +2,11 @@
 
 ## 2026-12-22
 
+* **Update**: `SKILL.md` enxugado para ~193 linhas / 12 KB (roteador + regras + quick reference),
+  com detalhe nos conceitos; adicionado `references/coverage-and-start.md`; footnotes `[^id]`
+  nos 9 conceitos; `status: draft` em todos até revisão humana; `CONTRIBUTING.md` e template
+  de issue; lint do perfil mais forte (atores, URLs, `verified` humano, testes unitários);
+  CI passa a rodar também o validador oficial OKF v0.3 fixado por commit.
 * **Audit**: adicionado `NOTICE.md` explicitando que o SDK/documentação proprietários do
   Zeebo/BREW são referência de estudo (sem redistribuição) e que a MIT cobre apenas o conteúdo
   e os scripts originais, separando-os dos projetos open source citados.

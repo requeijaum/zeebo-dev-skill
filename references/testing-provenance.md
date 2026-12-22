@@ -3,8 +3,8 @@ type: Playbook
 title: Evidência, testes, licenças e fluxo de trabalho
 description: "Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR."
 tags: [zeebo, testing, evidence, licenses, provenance, workflow]
-status: stable
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
+status: draft
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: zeebo-developer-guide
     resource: "scope: Zeebo Developer Guide 0.97"
@@ -21,6 +21,8 @@ sources:
 ---
 
 # Evidência, testes, licenças e fluxo de trabalho
+
+A escada de evidência combina o guia[^zeebo-developer-guide], regras/docs do Zeebx[^zeebx-emu], notas da wiki[^zeebo-wiki] e medições do projeto[^project-measurements].
 
 ## 1. A regra da casa: afirmação vem com medida
 
@@ -172,3 +174,8 @@ Regras:
 - [Ports nativos](native-ports.md) — M0/M1, áudio e gates de port.
 - [Áudio, vídeo e assets](audio-video-assets.md) — como provar som/vídeo e otimizar assets.
 - [Índice de referências](index.md) — catálogo OKF desta pasta.
+
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97.
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — build, testes, docs/AGENTS.md.
+[^zeebo-wiki]: requeijaum/zeebo-wiki.
+[^project-measurements]: Logs de medição e notas de incidentes dos projetos (2026).

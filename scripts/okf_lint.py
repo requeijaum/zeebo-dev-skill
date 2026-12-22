@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Validate this repository as an OKF v0.3 bundle and as a Hermes/Claude skill.
+"""Bundle profile lint: stricter house checks on top of OKF v0.3 (not the official validator).
 
 Requires PyYAML (`python3 -m pip install pyyaml`). No network, no third-party deps beyond YAML.
+This checks frontmatter fields, actor syntax, relative links, indexes, log and SKILL.md shape;
+it does not replace the official validator, semantic review or `verified` human sign-off.
 Exit code 0 = no errors (warnings may still be reported).
 """
 from __future__ import annotations
@@ -18,13 +20,15 @@ except ImportError:  # pragma: no cover - environment guard
 
 ROOT = Path(__file__).resolve().parent.parent
 RESERVED = {"index.md", "log.md"}
-NON_CONCEPTS = {"SKILL.md", "README.md", "AGENTS.md", "CLAUDE.md", "NOTICE.md"}
+NON_CONCEPTS = {"SKILL.md", "README.md", "AGENTS.md", "CLAUDE.md", "NOTICE.md", "CONTRIBUTING.md"}
 TIMESTAMP_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2}))?$"
 )
 WIKILINK_RE = re.compile(r"\[\[[^\]]+\]\]")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 DATE_HEADING_RE = re.compile(r"^## (\d{4}-\d{2}-\d{2})$")
+ACTOR_RE = re.compile(r"^[A-Za-z0-9_.-]+(?::|/)[A-Za-z0-9_.-]+$")
+URL_RE = re.compile(r"^https?://\S+$")
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -188,12 +192,18 @@ def check_concept_fm(path: Path, fm: dict) -> None:
     gen = fm.get("generated")
     if not isinstance(gen, dict) or not gen.get("by") or not is_timestamp(gen.get("at")):
         err(where, "generated must be { by, at } with valid RFC 3339 timestamp")
+    elif not ACTOR_RE.match(str(gen["by"])):
+        err(where, f"generated.by is not a valid actor (<scheme>:<id> or <tool>/<model>): {gen['by']!r}")
     if "verified" in fm:
         verified = fm["verified"]
         entries = verified if isinstance(verified, list) else [verified]
         for entry in entries:
             if not isinstance(entry, dict) or not entry.get("by") or not is_timestamp(entry.get("at")):
                 err(where, "verified entries must be { by, at } with valid timestamps")
+            elif not ACTOR_RE.match(str(entry["by"])):
+                err(where, f"verified.by is not a valid actor: {entry['by']!r}")
+            elif not str(entry["by"]).startswith("human:"):
+                warn(where, "verified by a non-human actor gives machine-confirmed, not human-reviewed")
     if "stale_after" in fm and not is_timestamp(fm["stale_after"]):
         err(where, "stale_after must be a valid RFC 3339 timestamp")
     sources = fm.get("sources")
@@ -205,8 +215,13 @@ def check_concept_fm(path: Path, fm: dict) -> None:
             if not isinstance(src, dict):
                 err(where, f"sources[{i}] is not a mapping")
                 continue
-            if not src.get("resource"):
+            resource = src.get("resource")
+            if not resource:
                 err(where, f"sources[{i}] has no resource")
+            elif isinstance(resource, str) and resource.startswith(("http://", "https://")) and not URL_RE.match(resource):
+                err(where, f"sources[{i}].resource is not a clean URL: {resource!r}")
+            if "author" in src and not ACTOR_RE.match(str(src["author"])):
+                err(where, f"sources[{i}].author is not a valid actor: {src['author']!r}")
             sid = src.get("id")
             if sid:
                 if sid in ids:
@@ -252,7 +267,10 @@ def main() -> int:
     check_bundle_root()
     check_log()
 
-    md_files = sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    md_files = sorted(
+        p for p in ROOT.rglob("*.md")
+        if not any(part.startswith(".") for part in p.relative_to(ROOT).parts)
+    )
     for path in md_files:
         where = rel(path)
         try:

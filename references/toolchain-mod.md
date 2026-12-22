@@ -3,8 +3,8 @@ type: Reference
 title: Toolchain — do C/C++ ao .mod e do .mod ao C
 description: "SDKs BREW, receita de compilação/empacotamento .mod, .mif, ZSDK, elf2mod/cifc e Ghidra."
 tags: [zeebo, brew, toolchain, elf2mod, mif, zsdk, ghidra]
-status: stable
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:26:43Z" }
+status: draft
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: brew-sdk-toolset
     resource: "scope: BREW 4.0.2 SP19 SDK headers and Toolset 7.10 elf2mod/cifc"
@@ -18,6 +18,8 @@ sources:
 ---
 
 # Toolchain: do C/C++ ao `.mod`, do `.mod` ao C
+
+A receita vem do SDK/Toolset[^brew-sdk-toolset]; o comportamento do `zeebx` e as regras de wiki abaixo vêm do repositório[^zeebx-emu] e da wiki[^zeebo-wiki].
 
 ## 1. O que existe para compilar
 
@@ -223,3 +225,7 @@ depende de uma versão específica de SDK/ferramenta, registre a versão usada n
 - [Ports nativos](native-ports.md) — o que provar antes/depois de linkar um jogo.
 - [Engenharia reversa](reverse-engineering.md) — leitura do binário e vtables.
 - [Índice de referências](index.md) — catálogo OKF desta pasta.
+
+[^brew-sdk-toolset]: BREW 4.0.2 SP19 (headers) e Toolset 7.10 (elf2mod/cifc).
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — CLI, loader e loader de módulos.
+[^zeebo-wiki]: requeijaum/zeebo-wiki — fatos de plataforma.

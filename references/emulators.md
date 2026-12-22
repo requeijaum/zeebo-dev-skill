@@ -3,8 +3,8 @@ type: Reference
 title: Emuladores — HLE, LLE e o ecossistema
 description: "Comparação HLE × LLE, arquitetura do Zeebx, backends de CPU, determinismo e release."
 tags: [zeebo, emulation, hle, lle, zeebx, architecture]
-status: stable
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
+status: draft
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: zeebx-emu
     resource: https://github.com/ZeebxTeam/zeebx-emu
@@ -21,6 +21,8 @@ sources:
 ---
 
 # Emuladores: HLE, LLE e o ecossistema
+
+Arquitetura e comandos do Zeebx vêm do repositório e docs oficiais[^zeebx-emu] e do core[^zeebx-core]; a comparação com a firmware e o harness usa notas da wiki[^zeebo-wiki] e medições do projeto[^project-measurements].
 
 ## 1. Dois caminhos, dois propósitos
 
@@ -175,3 +177,8 @@ O projeto `zeebo-lle` roda a firmware real em Unicorn ARM/Thumb. Fatos que econo
 - [Toolchain](toolchain-mod.md) — build/teste de `.mod` e ferramentas de RE.
 - [Evidência e proveniência](testing-provenance.md) — como medir e registrar o que foi verificado.
 - [Índice de referências](index.md) — catálogo OKF desta pasta.
+
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — ARCHITECTURE.md, docs/implementation, features e frontends.
+[^zeebx-core]: ZeebxTeam/zeebx-core — biblioteca do núcleo.
+[^zeebo-wiki]: requeijaum/zeebo-wiki — notas de firmware e plataforma.
+[^project-measurements]: Medições e logs de regressão dos projetos HLE/LLE (2026).

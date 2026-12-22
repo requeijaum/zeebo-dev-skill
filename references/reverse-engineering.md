@@ -3,8 +3,8 @@ type: Reference
 title: Engenharia reversa, ABI e firmware
 description: "ABI/vtables, ROMFS/XIP da firmware 1.1.2, LLE, Ghidra, comportamento de shell e regras do zeebo-wiki."
 tags: [zeebo, firmware, lle, reverse-engineering, abi, wiki]
-status: stable
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
+status: draft
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: zeebo-wiki
     resource: https://github.com/requeijaum/zeebo-wiki
@@ -21,6 +21,8 @@ sources:
 ---
 
 # Engenharia reversa, ABI e firmware
+
+Os endereços e regras abaixo vêm das notas de firmware/LLE[^firmware-notes], da wiki[^zeebo-wiki], do código/docs do Zeebx[^zeebx-emu] e do Developer Guide/SDK[^zeebo-developer-guide].
 
 ## 1. Ponto de partida: o que já é público
 
@@ -220,3 +222,8 @@ Ao atualizar a wiki pública (páginas em `z33b0tek/pages/*.md`):
 - [Toolchain](toolchain-mod.md) — Ghidra, `elf2mod`, `.mod`/`.mif`.
 - [Evidência e proveniência](testing-provenance.md) — licenças, fontes e rigor de afirmação.
 - [Índice de referências](index.md) — catálogo OKF desta pasta.
+
+[^firmware-notes]: Notas e harness de LLE sobre a firmware 1.1.2 (APPS/AMSS).
+[^zeebo-wiki]: requeijaum/zeebo-wiki — wiki de plataforma e firmware.
+[^zeebx-emu]: ZeebxTeam/zeebx-emu — fonte e docs do emulador.
+[^zeebo-developer-guide]: Zeebo Developer Guide 0.97 e headers BREW 4.0.2 SP19.

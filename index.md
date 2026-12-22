@@ -37,10 +37,15 @@ conceitos abaixo sob demanda.
 
 * [Evidência e proveniência](references/testing-provenance.md) — Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR.
 
+## Onboarding e manutenção
+
+* [Cobertura e primeiro dia](references/coverage-and-start.md) — Mapa do que este bundle cobre, o que ainda falta e comandos iniciais para construir e testar o Zeebx.
+
 # Governança e navegação
 
 * [AGENTS.md](AGENTS.md) — esquema e operações de manutenção do wiki (ingest, query, lint, write gates).
 * [README.md](README.md) — instalação como skill e visão geral do repositório.
+* [CONTRIBUTING.md](CONTRIBUTING.md) — fluxo de contribuição, gates e regras de proveniência.
 * [NOTICE.md](NOTICE.md) — proveniência, materiais proprietários/open source e limites da licença.
 * [log.md](log.md) — histórico cronológico de mudanças do bundle.
 * [references/index.md](references/index.md) — índice da pasta `references/`.

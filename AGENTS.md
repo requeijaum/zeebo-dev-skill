@@ -28,8 +28,8 @@ type: Reference          # ou Playbook; string livre, sem registro central
 title: Título curto
 description: Uma frase sobre o que o conceito responde.
 tags: [zeebo, brew, ...]
-status: stable           # draft | stable | deprecated
-generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:17:18Z" }
+status: stable           # draft | stable | deprecated (neste repo: draft até revisão humana)
+generated: { by: "hermes-agent/deepseek-flash", at: "2026-12-22T00:41:07Z" }
 sources:
   - id: fonte-externa
     resource: https://...   # URL absoluta, path no bundle ou descritor de escopo
@@ -127,11 +127,17 @@ Campos opcionais e regras:
 
 ```bash
 python3 scripts/okf_lint.py
+python3 -m unittest discover -s tests -v
+# validador oficial OKF v0.3 (requer clonar open-knowledge-format/open-knowledge-format):
+python3 /caminho/para/open-knowledge-format/skills/okf-generate/scripts/validate.py .
 git diff --check
 git status --short
 ```
 
-O lint deve sair com `0 errors` (warnings são revisáveis). Se o `index.md` mudou, confira que
-todos os conceitos novos estão listados. Se um conceito mudou de forma significativa, atualize
-`generated.at` e remova/atualize um `verified` que ficou mais antigo que a mudança (a revisão
-humana precisa acontecer de novo).
+O lint do repo é um **perfil** (mais estrito em campos e mais fraco que o oficial em algumas
+regras); o CI roda os dois. W120 para arquivos de documentação/skill (`README.md`, `AGENTS.md`,
+`CLAUDE.md`, `SKILL.md`, `NOTICE.md`, `CONTRIBUTING.md`) é esperado. O lint deve sair com
+`0 errors` (warnings são revisáveis). Se o `index.md` mudou, confira que todos os conceitos
+novos estão listados. Se um conceito mudou de forma significativa, atualize `generated.at` e
+remova/atualize um `verified` que ficou mais antigo que a mudança (a revisão humana precisa
+acontecer de novo).
