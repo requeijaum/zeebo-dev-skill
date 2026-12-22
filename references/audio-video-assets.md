@@ -1,3 +1,26 @@
+---
+type: Reference
+title: Áudio, vídeo e assets
+description: "Codecs e IMedia, MIDI, GLES/ATITC, vídeo FMV e otimização de assets para a NAND de 1 GB."
+tags: [zeebo, audio, video, gles, assets, optimization]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebo-developer-guide
+    resource: "scope: Zeebo Developer Guide 0.97, §9 and audio/video limits"
+    title: "Zeebo Developer Guide 0.97"
+    author: "team:Zeebo Inc."
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator: audio/video implementation"
+  - id: port-measurements
+    resource: "scope: Zeebo ports audio/video/asset measurements (2026)"
+    title: "Port measurements"
+  - id: zeebo-wiki
+    resource: https://github.com/requeijaum/zeebo-wiki
+    title: "Zeebo platform wiki"
+---
+
 # Áudio, vídeo e assets
 
 ## 1. Áudio: o que o hardware e o HLE realmente tocam
@@ -131,3 +154,10 @@
       afirmação (zeebx ≠ console; CPU ≠ GPU).
 - [ ] Lacunas explícitas: codec não testado no hardware, QDSP vs software, GPU Adreno vs
       rasterizador, tamanho do pacote final e margem na NAND.
+
+## Relacionados
+
+- [Plataforma](platform.md) — limites de áudio, GPU, memória e NAND.
+- [Ports nativos](native-ports.md) — como as sondas de áudio entram no port.
+- [Evidência e proveniência](testing-provenance.md) — como provar som/vídeo e rotular HLE.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

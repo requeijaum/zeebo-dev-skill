@@ -1,3 +1,25 @@
+---
+type: Playbook
+title: Evidência, testes, licenças e fluxo de trabalho
+description: "Escada de evidência, determinismo, licenças/proveniência, ambiente de build e disciplina de Git/PR."
+tags: [zeebo, testing, evidence, licenses, provenance, workflow]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebo-developer-guide
+    resource: "scope: Zeebo Developer Guide 0.97"
+    title: "Zeebo Developer Guide 0.97"
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator: build, tests and docs/AGENTS.md"
+  - id: zeebo-wiki
+    resource: https://github.com/requeijaum/zeebo-wiki
+    title: "Zeebo platform wiki"
+  - id: project-measurements
+    resource: "scope: project measurement logs and incident notes (2026)"
+    title: "Project measurements"
+---
+
 # Evidência, testes, licenças e fluxo de trabalho
 
 ## 1. A regra da casa: afirmação vem com medida
@@ -142,3 +164,11 @@ Regras:
   não ficaram `cargo`/`rustc`/`cc1` órfãos se o pedido foi parar.
 - O que não se mediu continua marcado como não medido — inclusive nesta skill. Atualize-a
   quando aprender algo novo.
+
+## Relacionados
+
+- [Plataforma](platform.md) — limites de hardware e plataforma que viram critério de teste.
+- [Emuladores](emulators.md) — determinismo, cache e save state no Zeebx.
+- [Ports nativos](native-ports.md) — M0/M1, áudio e gates de port.
+- [Áudio, vídeo e assets](audio-video-assets.md) — como provar som/vídeo e otimizar assets.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

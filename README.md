@@ -13,15 +13,26 @@ armadilhas que custam horas e a disciplina de evidência deste tipo de projeto.
 
 ## O que tem aqui
 
-- `SKILL.md` — a skill propriamente dita. Comece por ela.
-- `references/platform.md` — hardware, BREW 4.0.2, ABI/vtables, memória e formatos.
-- `references/emulators.md` — HLE × LLE, arquitetura do Zeebx, backends de CPU e determinismo.
-- `references/toolchain-mod.md` — ARM/BREW, `elf2mod`, `cifc`, SDKs, Ghidra e empacotamento.
-- `references/native-ports.md` — port nativo de jogos/decomps, M0/M1, memória e coroutines.
-- `references/audio-video-assets.md` — áudio, MIDI, vídeo, GLES/ATITC e otimização de assets.
-- `references/hid-controllers.md` — IHID, `hid_devices.cfg`, Dragon, Z-Pad e Boomerang.
-- `references/reverse-engineering.md` — Ghidra, strings, ROMFS/XIP, LLE e `zeebo-wiki`.
-- `references/testing-provenance.md` — evidência, testes, determinismo, licenças e PRs.
+- `SKILL.md` — a skill propriamente dita (formato Hermes/Claude: descrição curta, seções
+  padronizadas e roteamento para as referências). Comece por ela.
+- `index.md` — catálogo OKF v0.3 do bundle, com descrição de cada conceito (divulgação
+  progressiva: leia o índice antes de abrir páginas).
+- `references/*.md` — conceitos OKF: cada arquivo tem frontmatter (`type`, `title`,
+  `description`, `tags`, `status`, `generated`, `sources`), links cruzados e fontes.
+  - `references/platform.md` — hardware, BREW 4.0.2, ABI/vtables, memória e formatos.
+  - `references/emulators.md` — HLE × LLE, arquitetura do Zeebx, backends de CPU e determinismo.
+  - `references/toolchain-mod.md` — ARM/BREW, `elf2mod`, `cifc`, SDKs, Ghidra e empacotamento.
+  - `references/native-ports.md` — port nativo de jogos/decomps, M0/M1, memória e coroutines.
+  - `references/audio-video-assets.md` — áudio, MIDI, vídeo, GLES/ATITC e otimização de assets.
+  - `references/hid-controllers.md` — IHID, `hid_devices.cfg`, Dragon, Z-Pad e Boomerang.
+  - `references/reverse-engineering.md` — Ghidra, strings, ROMFS/XIP, LLE e `zeebo-wiki`.
+  - `references/testing-provenance.md` — evidência, testes, determinismo, licenças e PRs.
+- `AGENTS.md` — schema LLM-wiki do bundle: camadas fonte/wiki, frontmatter, links, operações de
+  ingest/query/lint e write gates para agentes que mantêm o conhecimento.
+- `CLAUDE.md` — ponteiro curto para `SKILL.md`/`AGENTS.md`/`index.md` no Claude Code.
+- `log.md` — histórico cronológico das mudanças do wiki (formato do padrão LLM-wiki).
+- `scripts/okf_lint.py` — validador sem rede: frontmatter OKF, campos de proveniência, links
+  relativos, índices, log e frontmatter/skill do Hermes. Roda em CI (`.github/workflows/okf.yml`).
 
 ## Instalação
 
@@ -57,11 +68,31 @@ bom guia de entrada: leia-o inteiro e depois consulte `references/` conforme o a
 ## Como usar
 
 1. Leia `SKILL.md` antes de mexer em código.
-2. Abra só a referência relevante para a tarefa (ex.: `references/hid-controllers.md` para
+2. Para navegar como wiki/OKF: abra `index.md` (ou `references/index.md`), escolha o conceito
+   pela `description` e abra só o arquivo relevante (ex.: `references/hid-controllers.md` para
    controle USB; `references/toolchain-mod.md` para compilar `.mod`).
 3. Confirme no repositório alvo o estado atual: `git status`, branch, docs e testes.
-4. Se descobrir algo que a skill não sabia ou que mudou, atualize a skill no mesmo PR do
-   projeto quando fizer sentido, ou abra uma contribuição aqui.
+4. Antes de contribuir, rode `python3 scripts/okf_lint.py` (instale `pyyaml` se o ambiente não
+   tiver). O script valida frontmatter OKF v0.3, `sources`, links, índices, `log.md` e o
+   padrão de frontmatter da skill.
+5. Se descobrir algo que a skill não sabia ou que mudou, siga `AGENTS.md`: atualize o conceito
+   afetado, `sources`, links, os índices e registre no `log.md` no mesmo PR.
+
+### Por que OKF + LLM-wiki?
+
+O repositório nasceu como uma skill estática, mas o padrão **LLM-wiki** (fontes imutáveis →
+wiki compilado → schema/operações) e o **Open Knowledge Format v0.3** (Markdown + YAML
+frontmatter com `type`, `sources`, `generated`, `verified`, `status`, `index.md`/`log.md`)
+tornam o conhecimento consultável e mantível por qualquer agente, não só pelo autor. Por isso:
+
+- `references/*.md` são conceitos tipados, com fontes e links cruzados (o grafo é navegável).
+- `index.md` é o catálogo para divulgação progressiva; `log.md` é o histórico.
+- `AGENTS.md` define ingest/query/lint e write gates; `SKILL.md` continua sendo a porta de
+  entrada para execução de tarefa e segue o padrão Hermes/Claude (descrição ≤60 caracteres,
+  seções `When to Use`/`Prerequisites`/`How to Run`/`Quick Reference`/`Procedure`/`Pitfalls`/
+  `Verification`).
+- `sources` cita os repositórios/documentos reais; `verified` só é preenchido por revisão
+  humana (`human:<id>`) — agentes não declaram revisão humana.
 
 ## Princípios
 

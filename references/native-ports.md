@@ -1,3 +1,26 @@
+---
+type: Playbook
+title: Ports nativos e decomps para Zeebo
+description: "Método de port de jogos/decomps para .mod ARM11: marcos M0/M1, áudio, memória, coroutines e gates."
+tags: [zeebo, brew, porting, decomp, arm11, playbook]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebo-developer-guide
+    resource: "scope: Zeebo Developer Guide 0.97"
+    title: "Zeebo Developer Guide 0.97"
+    author: "team:Zeebo Inc."
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator"
+  - id: port-measurements
+    resource: "scope: Zeebo ports build/test logs and measurements (SA1, SA2, RSDK, Daytona, CvS2; 2026)"
+    title: "Port measurements"
+  - id: zeebo-wiki
+    resource: https://github.com/requeijaum/zeebo-wiki
+    title: "Zeebo platform wiki"
+---
+
 # Ports nativos e decomps para Zeebo
 
 Este é o método geral aprendido nos ports de Sonic Adventure 1/2, Sonic Mania (RSDKv5),
@@ -208,3 +231,12 @@ arm-none-eabi-g++ -std=c++20 -Os -march=armv6 -mcpu=arm1136j-s -mfloat-abi=soft 
 - Sem GPU do host no core Libretro; sem libc; sem threads no BREW; sem rede viva da loja.
 - “Rodou no zeebx” ≠ “roda no Zeebo”; “compilou” ≠ “funciona”; “passou no hash” ≠ “o caminho
   foi exercitado”.
+
+## Relacionados
+
+- [Plataforma](platform.md) — heap, stack, NAND e APIs que definem os limites.
+- [Toolchain](toolchain-mod.md) — flags, `.mod`/`.mif` e diagnóstico de build.
+- [Áudio, vídeo e assets](audio-video-assets.md) — codecs, GLES e otimização de assets.
+- [Controles HID](hid-controllers.md) — input físico e emulado.
+- [Evidência e proveniência](testing-provenance.md) — o que conta como prova e como registrar.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

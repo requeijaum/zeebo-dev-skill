@@ -1,3 +1,22 @@
+---
+type: Reference
+title: Toolchain — do C/C++ ao .mod e do .mod ao C
+description: "SDKs BREW, receita de compilação/empacotamento .mod, .mif, ZSDK, elf2mod/cifc e Ghidra."
+tags: [zeebo, brew, toolchain, elf2mod, mif, zsdk, ghidra]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: brew-sdk-toolset
+    resource: "scope: BREW 4.0.2 SP19 SDK headers and Toolset 7.10 elf2mod/cifc"
+    title: "BREW 4.0.2 SP19 SDK and Toolset"
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator and CLI behavior"
+  - id: zeebo-wiki
+    resource: https://github.com/requeijaum/zeebo-wiki
+    title: "Zeebo platform wiki"
+---
+
 # Toolchain: do C/C++ ao `.mod`, do `.mod` ao C
 
 ## 1. O que existe para compilar
@@ -167,3 +186,11 @@ Os comandos e flags acima vêm de experiência medida em projetos abertos (Zeebx
 SA1/SA2/RSDK/Daytona, Z-Wheel). Não copie o código-fonte desses projetos para outro com licença
 incompatível; adapte o procedimento e mantenha o crédito nas notas do seu repo. Onde a receita
 depende de uma versão específica de SDK/ferramenta, registre a versão usada no build.
+
+## Relacionados
+
+- [Plataforma](platform.md) — formato `.mod`/`.mif`, ABI e memória.
+- [Emuladores](emulators.md) — como testar o resultado e configurar o Zeebx.
+- [Ports nativos](native-ports.md) — o que provar antes/depois de linkar um jogo.
+- [Engenharia reversa](reverse-engineering.md) — leitura do binário e vtables.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

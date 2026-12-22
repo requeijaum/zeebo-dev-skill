@@ -1,3 +1,25 @@
+---
+type: Reference
+title: Engenharia reversa, ABI e firmware
+description: "ABI/vtables, ROMFS/XIP da firmware 1.1.2, LLE, Ghidra, comportamento de shell e regras do zeebo-wiki."
+tags: [zeebo, firmware, lle, reverse-engineering, abi, wiki]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebo-wiki
+    resource: https://github.com/requeijaum/zeebo-wiki
+    title: "Zeebo platform wiki and firmware notes"
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator source and docs"
+  - id: firmware-notes
+    resource: "scope: Zeebo firmware 1.1.2_APPS.bin dumps and zeebo-lle harness notes"
+    title: "Firmware and LLE notes"
+  - id: zeebo-developer-guide
+    resource: "scope: Zeebo Developer Guide 0.97 and BREW 4.0.2 SP19 headers"
+    title: "Zeebo Developer Guide 0.97"
+---
+
 # Engenharia reversa, ABI e firmware
 
 ## 1. Ponto de partida: o que já é público
@@ -190,3 +212,11 @@ Ao atualizar a wiki pública (páginas em `z33b0tek/pages/*.md`):
 - Uma execução com `rc == 0` e objeto NULL/telemetria vazia é falha; gateie o estado e o log.
 - Reverse-engineering de binário OEM é para entender formato/comportamento; não copie código
   para projeto clean-room nem distribua o binário. Mantenha fontes e licenças registradas.
+
+## Relacionados
+
+- [Plataforma](platform.md) — BREW, ABI/vtables e formatos reversíveis.
+- [Emuladores](emulators.md) — HLE vs LLE e limites do modelo.
+- [Toolchain](toolchain-mod.md) — Ghidra, `elf2mod`, `.mod`/`.mif`.
+- [Evidência e proveniência](testing-provenance.md) — licenças, fontes e rigor de afirmação.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

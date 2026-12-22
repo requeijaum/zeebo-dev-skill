@@ -1,3 +1,26 @@
+---
+type: Reference
+title: Controles USB HID do Zeebo
+description: "IHID, hid_devices.cfg, VID/PID dos controles oficiais, Dragon/Z-Pad no Linux e Boomerang real."
+tags: [zeebo, hid, input, controllers, dragon, zpad, boomerang]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebo-developer-guide
+    resource: "scope: Zeebo Developer Guide 0.97, IHID and peripheral sections"
+    title: "Zeebo Developer Guide 0.97"
+    author: "team:Zeebo Inc."
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator: input and HID"
+  - id: hid-devices-cfg
+    resource: https://www.tripleoxygen.net/files/devices/zeebo/content/hid_devices.original.cfg
+    title: "Original Zeebo hid_devices.cfg"
+  - id: capture-measurements
+    resource: "scope: local evdev/SDL captures of Zeebo Dragon (1eaa:0135) and Boomerang receiver (15a2:0003)"
+    title: "Device capture measurements"
+---
+
 # Controles USB HID do Zeebo
 
 ## 1. Como o Zeebo vê os controles (guest)
@@ -189,3 +212,10 @@ imprimir sistema, VID:PID e fonte do mapping para que falha de mapping seja vis�
 - Dois controles simultâneos, backends Windows/macOS, Bluetooth do console: não medidos neste
   material.
 - `AEEIID_IHIDRawDevice` e acesso raw HID por app no console: não provados.
+
+## Relacionados
+
+- [Plataforma](platform.md) — `IHID`/`IHIDDevice` no modelo BREW.
+- [Ports nativos](native-ports.md) — input de jogo, `EVT_KEY` vs pad e suspend/resume.
+- [Evidência e proveniência](testing-provenance.md) — como registrar capturas e o que é HLE.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

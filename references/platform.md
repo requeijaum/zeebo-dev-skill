@@ -1,3 +1,23 @@
+---
+type: Reference
+title: Plataforma — hardware, BREW 4.0.2 e formatos
+description: "Fatos de hardware, modelo de execução BREW, ABI, memória e formatos de arquivo do Zeebo."
+tags: [zeebo, brew, hardware, abi, formats]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebo-developer-guide
+    resource: "scope: Zeebo Developer Guide 0.97 (Zeebo Inc., 2009), §2.1 and ch. 3"
+    title: "Zeebo Developer Guide 0.97"
+    author: "team:Zeebo Inc."
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator: ARCHITECTURE.md and docs/"
+  - id: brew-sdk
+    resource: "scope: BREW 4.0.2 SP19 headers and Qualcomm OEM API reference"
+    title: "BREW 4.0.2 SP19 SDK"
+---
+
 # Plataforma: hardware, BREW 4.0.2 e formatos
 
 ## 1. Hardware (fonte: Zeebo Developer Guide 0.97, dumps e pesquisa pública)
@@ -160,3 +180,10 @@ O `.mif` precisa estar ao lado do `.mod` com o mesmo basename e ClassID coerente
 Fatos de especificação vêm do Developer Guide 0.97 e dos headers do SDK 4.0.2 SP19; fatos de
 formato vêm de dumps e do `elf2mod`; fatos de comportamento vêm de medição. Onde o documento
 antigo contradiz o código atual, o código atual ganha — e a skill deve ser corrigida.
+
+## Relacionados
+
+- [Emuladores](emulators.md) — como essas APIs e formatos viram runtime HLE/LLE.
+- [Toolchain](toolchain-mod.md) — como os formatos `.mod`/`.mif` são produzidos e revertidos.
+- [Controles HID](hid-controllers.md) — a extensão de entrada do Zeebo sobre BREW.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.

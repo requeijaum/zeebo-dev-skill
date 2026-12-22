@@ -1,22 +1,87 @@
 ---
 name: zeebo-dev
-description: "Zeebo/BREW 4.0.2 development: emulators (HLE/LLE), .mod/.mif toolchain, native ports, ZSDK, audio/video/assets, USB HID pads, firmware RE, and evidence-first testing."
+description: Use when working on Zeebo/BREW emulation, ports, or RE.
+version: 0.2.0
+author: Rafael Requião (requeijaum), Hermes Agent
 license: MIT
+platforms: [linux, macos, windows]
+metadata:
+  hermes:
+    category: project-specific
+    tags: [Zeebo, BREW, emulation, reverse-engineering, porting]
+    related_skills: [zeebo-hle-ecosystem, zeebo-brew-mod-decompile-rebuild, zeebo-hid-controller-support]
 ---
 
-# Zeebo / Qualcomm BREW 4.0.2 — desenvolvimento
+# Zeebo Dev Skill
 
 Esta skill condensa o modo de trabalhar em projetos do Zeebo: emulação, engenharia reversa,
-toolchain BREW, ports nativos, áudio/vídeo, controles USB e disciplina de teste. A
-documentação é em português; responda no idioma do usuário e use os termos técnicos em inglês
-quando eles forem o nome real da coisa.
+toolchain BREW, ports nativos, áudio/vídeo, controles USB e disciplina de teste. Ela é ao
+mesmo tempo uma skill de agente (leia este arquivo e abra `references/` sob demanda) e um
+bundle OKF v0.3 navegável (`index.md` → conceitos em `references/`). A documentação é em
+português; responda no idioma do usuário e use os termos técnicos em inglês quando eles forem
+o nome real da coisa. Ela não substitui o código nem o estado atual dos repositórios de
+projeto.
 
 Fontes primárias vivem nos próprios repositórios (`AGENTS.md`, `ARCHITECTURE.md`, `docs/`).
 Estado de projeto, branches e contagens de testes envelhecem: **verifique no checkout atual**
 antes de citar. As referências desta skill explicam o porquê e os erros caros; não substituem a
 leitura do código.
 
-## Regras que não se negociam
+## When to Use
+
+- Use ao mexer em `zeebx-emu`/`zeebx-core`, emuladores HLE ou LLE do Zeebo, `.mod`/`.mif`,
+  toolchain BREW, ports de jogos/decomps, áudio/vídeo/assets, controles USB HID, RE de
+  firmware/ABI ou docs/PRs do ecossistema.
+- Use quando um colega novo pergunta “por onde começo”, “isso roda no hardware?”, “como compilo
+  um `.mod`?” ou “como testo áudio/input?”.
+- Não use para consoles fora do Zeebo/BREW (PS1, PS2, Saturn, Dreamcast nativos) ou para uma
+  tarefa genérica de Rust/C++ sem relação com BREW — carregue a skill do projeto ou da
+  plataforma adequada.
+
+## Prerequisites
+
+- Acesso ao checkout do projeto alvo e seus docs (`AGENTS.md`, `ARCHITECTURE.md`, `docs/`);
+  leia o estado atual antes de citar.
+- Ferramentas conforme a tarefa: `git`, `gh`, toolchain ARM (`arm-none-eabi-*`) e/ou Rust;
+  Qt 6.4+ para o frontend Qt; Wine para `elf2mod.exe`/`cifc.exe`; Ghidra 12.1 + JDK 21 para RE;
+  Python 3 + PyYAML para validar este bundle OKF (`scripts/okf_lint.py`).
+- Nada de ROM, firmware, segredo ou chave pessoal no diff; builds pesados vão no disco de
+  trabalho designado, com RAM/swap medidos (`free -m`) e jobs limitados.
+
+## How to Run
+
+- Para usar como skill: instale o repo em `~/.claude/skills/zeebo-dev` ou
+  `~/.hermes/skills/project-specific/zeebo-dev` (ver `README.md`); o Claude Code/Hermes lê
+  `SKILL.md` e abre `references/` sob demanda.
+- Para navegar como wiki: leia `index.md` (catálogo com descrições) e depois o conceito em
+  `references/` relevante; cada conceito é um documento OKF v0.3 com `type`, `tags`, `sources`
+  e links cruzados.
+- Antes de propor edição: `git status --short`, `git branch -vv`, `git remote -v`; depois rode o
+  gate de validação `python3 scripts/okf_lint.py`.
+- O estado real vive no checkout do projeto alvo, não nesta skill. Aqui é conhecimento
+  compilado e método; atualize quando aprender algo durável (ver `AGENTS.md`).
+
+## Quick Reference
+
+| Preciso de... | Leia |
+|---|---|
+| fatos de hardware, BREW, memória, formatos | [references/platform.md](references/platform.md) |
+| HLE vs LLE, arquitetura Zeebx, determinismo | [references/emulators.md](references/emulators.md) |
+| compilar/reverter `.mod`, `.mif`, SDKs, Ghidra | [references/toolchain-mod.md](references/toolchain-mod.md) |
+| port nativo/decomp, M0/M1, coroutines, memória | [references/native-ports.md](references/native-ports.md) |
+| áudio, vídeo, GLES/ATITC, otimizar assets | [references/audio-video-assets.md](references/audio-video-assets.md) |
+| IHID, `hid_devices.cfg`, Dragon/Z-Pad/Boomerang | [references/hid-controllers.md](references/hid-controllers.md) |
+| vtables, ROMFS/XIP, LLE, Z-Wheel, wiki | [references/reverse-engineering.md](references/reverse-engineering.md) |
+| evidência, testes, licenças, Git/PR | [references/testing-provenance.md](references/testing-provenance.md) |
+| índice navegável/OKF | [index.md](index.md) e [references/index.md](references/index.md) |
+
+Os comandos de shell desta skill são exemplos; execute via `terminal` depois de adaptar
+caminhos e branch ao checkout alvo. Ferramentas nativas do Hermes devem ser chamadas pelo
+nome (`read_file`, `search_files`, `terminal`, `patch` etc.), não por utilitários equivalentes.
+
+## Procedure
+
+### Regras que não se negociam
 
 1. **Proveniência e licença primeiro.** Zeebx é GPL-2.0-or-later; Zeebulator é GPLv3; Zeemu é
    GPL-3.0; curupira é MIT; ZSDK não tem arquivo de licença. Estudar outro projeto para aprender
@@ -39,7 +104,7 @@ leitura do código.
    `/` quase cheio nem em `/tmp`; em máquina com pouca RAM use `CARGO_BUILD_JOBS=1` e meça
    `free -m` antes de builds grandes.
 
-## A plataforma em uma tela
+### A plataforma em uma tela
 
 | Item | Fato |
 |---|---|
@@ -63,7 +128,7 @@ vtables em endereços-sentinela não mapeados; quando o guest executa `BLX`/`BL`
 aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são lidos pela AAPCS
 (`r0..r3`, depois pilha) e a implementação nativa responde. **A ordem dos slots é ABI.**
 
-## Primeiro contato com um projeto
+### Primeiro contato com um projeto
 
 1. Leia `AGENTS.md`, `README.md`/`ARCHITECTURE.md` e o índice de `docs/` do repo. Em `zeebx`,
    comece por `ARCHITECTURE.md` e `docs/implementation/README.md`.
@@ -76,9 +141,9 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
 5. Só depois mexa na camada visada. Regra da casa: prefira uma pergunta a um palpite bem
    escrito.
 
-## Receitas
+### Receitas
 
-### 1. Mexer no emulador HLE (`zeebx-emu`)
+#### 1. Mexer no emulador HLE (`zeebx-emu`)
 
 - Branch de integração oficial: `upstream/development` (`ZeebxTeam/zeebx-emu`); `origin` pode
   ser o fork do usuário e `origin/dev` não é o oficial. Crie worktree própria:
@@ -109,7 +174,7 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
   API não inclui só o corpo do método; o `halt`/reentrada do JIT precisa de micro-teste
   próprio. Tempo em chamada GL mede submissão/espera de CPU, não tempo exclusivo de GPU.
 
-### 2. Decompilar e reconstruir um `.mod` BREW
+#### 2. Decompilar e reconstruir um `.mod` BREW
 
 - `.mod` **não é ELF**: magic `BREW` em `+0x08`, código em `+0x40`/offset variável (ex.:
   `0x200` em módulo externo com stub de relocação), tabela de relocação embutida; primeiro
@@ -145,7 +210,7 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
   `references/reverse-engineering.md`; não recrie a Z-Wheel/loja por engano: ela é o shell OEM
   (`tectoy.mod`, app 274755), não um controle.
 
-### 3. Port nativo de jogo / decomp para `.mod`
+#### 3. Port nativo de jogo / decomp para `.mod`
 
 - Separe em camadas: código upstream intocado, diretório de port, shims de plataforma e o
   empacotamento. Não misture fonte do jogo com a camada BREW; derive por script o que for
@@ -176,7 +241,7 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
   conventional-commit no histórico recente do zeebx. Antes de “pronto”, rode os gates do
   projeto e anexe as evidências reais.
 
-### 4. Controles HID (host e guest)
+#### 4. Controles HID (host e guest)
 
 - O guest vê `IHID::GetDeviceInfo`: `{nDeviceType, wProductID, wVendorID, bBluetoothDevice}`.
   Os dois controles oficiais têm o mesmo tipo `0x0106c3fd` (joystick), mesmos UIDs de botões e
@@ -202,7 +267,7 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
 - Não auto-selecione receptor/controle real em silêncio; a escolha do usuário manda, e um
   receptor com permissão negada ainda precisa aparecer para o aviso/desbloqueio.
 
-### 5. LLE, firmware e engenharia reversa
+#### 5. LLE, firmware e engenharia reversa
 
 - Antes de escrever shim HLE para “classe ausente”, verifique o ROMFS/XIP embutido em
   `1.1.2_APPS.bin`: `forms.mod`, `widgets.mod`, `isql.mod`, `qcsans_ttf.mod`, `icontrols.mod`,
@@ -224,7 +289,7 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
   sentença por linha, prosa curta, `Evidence:` por seção, `GROUPS` para a página aparecer,
   deploy verificado por `gh run` + URL). Regras práticas em `references/reverse-engineering.md`.
 
-### 6. Documentação e PRs
+#### 6. Documentação e PRs
 
 - Docs de implementação têm números e unidades; não copie frase de PR antigo sem conferir no
   diff/base atual. Toda mudança de API/comportamento vem com doc correspondente e teste.
@@ -235,7 +300,7 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
   atualização, `THIRD-PARTY-NOTICES`, `Cargo.lock --locked` e feature flags (`desktop`/`gl`/
   `audio`/`soundfont`). O core Libretro não linka biblioteca de host.
 
-## Armadilhas de alto custo (resumo)
+## Pitfalls
 
 - **Achar que `.mod` é ELF** ou que `elf2mod` aceita qualquer ELF: primeiro símbolo `.text`
   tem que ser `AEEMod_Load`; sem `--emit-relocs`/script oficial não funciona.
@@ -264,7 +329,9 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
 - **Documentar “não medido” como fato**: o próximo agente acredita. Mantenha a lista de
   lacunas explícita.
 
-## Checklist de entrega
+## Verification
+
+Checklist de entrega:
 
 - [ ] Branch/worktree própria; `git status` limpo antes e depois; nenhum ROM/firmware/credencial
       no diff.
@@ -274,9 +341,13 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
       log de serial, ou medida de memória; quando for HLE, rotulado como HLE.
 - [ ] Não medido listado (Z-Pad físico, hardware, backend Windows/macOS, dois controles…).
 - [ ] Docs/AGENTS/notas do repo atualizados; PR body reconciliado com o diff.
+- [ ] `python3 scripts/okf_lint.py` retorna `errors: 0`; se editou conceito, atualizou
+      `generated.at`, `sources`, links, `index.md`/`references/index.md` e `log.md`.
 - [ ] Nada de segredo, token, chave pessoal ou caminho de máquina em arquivo público.
 
-## Referências (leia sob demanda)
+## References
+
+Leia sob demanda; cada arquivo é também um conceito OKF com links para os vizinhos:
 
 | Arquivo | Assunto |
 |---|---|
@@ -288,3 +359,6 @@ aborta o fetch, o endereço identifica `(interface, slot)`, os argumentos são l
 | `references/hid-controllers.md` | IHID, `hid_devices.cfg`, Dragon/Z-Pad/Boomerang, evdev/SDL, quirk de ativação |
 | `references/reverse-engineering.md` | Ghidra, strings, vtables, ROMFS/XIP, LLE, `zeebo-wiki` |
 | `references/testing-provenance.md` | Disciplina de evidência, tipos de teste, determinismo, licenças, Git/PR |
+
+Índice navegável: [index.md](index.md); manutenção do wiki/OKF: [AGENTS.md](AGENTS.md);
+histórico: [log.md](log.md).

@@ -1,3 +1,25 @@
+---
+type: Reference
+title: Emuladores — HLE, LLE e o ecossistema
+description: "Comparação HLE × LLE, arquitetura do Zeebx, backends de CPU, determinismo e release."
+tags: [zeebo, emulation, hle, lle, zeebx, architecture]
+status: stable
+generated: { by: "agent:hermes", at: "2026-12-22T00:17:18Z" }
+sources:
+  - id: zeebx-emu
+    resource: https://github.com/ZeebxTeam/zeebx-emu
+    title: "Zeebx emulator: ARCHITECTURE.md and docs/implementation"
+  - id: zeebx-core
+    resource: https://github.com/ZeebxTeam/zeebx-core
+    title: "Zeebx core library"
+  - id: zeebo-wiki
+    resource: https://github.com/requeijaum/zeebo-wiki
+    title: "Zeebo platform wiki and firmware notes"
+  - id: project-measurements
+    resource: "scope: HLE/LLE project measurements and regression harness logs (2026)"
+    title: "Project measurements"
+---
+
 # Emuladores: HLE, LLE e o ecossistema
 
 ## 1. Dois caminhos, dois propósitos
@@ -146,3 +168,10 @@ O projeto `zeebo-lle` roda a firmware real em Unicorn ARM/Thumb. Fatos que econo
   trocar um sem o outro recusa toda atualização automática.
 - Nome do binário CLI é `zeebx`; mensagens de commit do zeebx são frase declarativa em
   português, sem prefixo conventional no histórico recente.
+
+## Relacionados
+
+- [Plataforma](platform.md) — BREW 4.0.2, ABI e formatos que o emulador implementa.
+- [Toolchain](toolchain-mod.md) — build/teste de `.mod` e ferramentas de RE.
+- [Evidência e proveniência](testing-provenance.md) — como medir e registrar o que foi verificado.
+- [Índice de referências](index.md) — catálogo OKF desta pasta.
